@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+title: "interpretMath: Zero-Leakage Neuro-Symbolic Decompiler for Massive Lean 4 Formal Proofs"
+message: "If you use this software or the mathematical expositions in your research, please cite it using the metadata from this file."
+type: software
+authors:
+  - family-names: "Toth"
+    given-names: "Thibault"
+doi: "10.5281/zenodo.24714161"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24714161"
+    description: "Zenodo archive of interpretMath"
+repository-code: "https://github.com/ThibaultTOTH/interpretMath"
+url: "https://github.com/ThibaultTOTH/interpretMath"
+abstract: >-
+  interpretMath is a zero-leakage neuro-symbolic decompiler for massive Lean 4
+  formal proof graphs, combining Louvain modularity maximization, Lengauer-Tarjan
+  dominator trees, exact Shapley cone flow (D+F), and blinded local LLM
+  informalization. It includes structural and mathematical analyses of the
+  17.37M-LoC riemann-lean formalization of the Generalized Riemann Hypothesis
+  and Anthropic's Fermat's Last Theorem Lean 4 corpus.
+keywords:
+  - lean4
+  - formal-verification
+  - theorem-proving
+  - neuro-symbolic
+  - riemann-hypothesis
+  - mathematics
+version: "8.6"
+date-released: "2026-12-01"
