@@ -1,0 +1,628 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{geometry}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\geometry{margin=2.3cm}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\RePart}{Re}
+\DeclareMathOperator{\ImPart}{Im}
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\SO}{SO}
+\DeclareMathOperator{\Un}{U}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\cond}{cond}
+\DeclareMathOperator{\len}{length}
+\newcommand{\Sha}{\mathrm{Sha}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+
+\title{\textbf{\Large Mathematical Architecture and Proof Mechanism of the Generalized Riemann Hypothesis in \texttt{riemann-lean}}\\[0.6em]
+\large Mathematical Exposition, Formal Rosetta Stone, and Referee Verification Protocol}
+
+\author{Thibault Toth\\
+\small Structural reconstruction from the topological invariants of the \texttt{interpretMath} pipeline}
+
+\date{December 2026}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+\noindent
+The Lean~4 formalization of the Generalized Riemann Hypothesis (\texttt{riemann-lean}, L.~Alp\"oge and Claude, November 2026) spans $175,187$ source files and $17.37$ million lines of formal code ($174,764$ internal modules in the dependency cone of the root theorem). While Lean's kernel guarantees the local soundness of each logical step, this scale creates a severe barrier to traditional mathematical peer review: classical concepts are fragmented across thousands of opaque internal interfaces. Leveraging the unsupervised Louvain modularity decomposition ($K^* = 10$, $Q = 0.79154$) and exact Shapley cone flow ($D+F$) produced by the \texttt{interpretMath} decompiler, we isolate the $30$ structural articulation theorems that govern the entire deductive DAG and translate the proof into the standard language of analytic number theory and arithmetic geometry.
+
+In particular, we expose the exact mechanism by which zeros off the critical line are ruled out. For a primitive Dirichlet character $\psi$ of multiplicative order $o$, the proof forms a positive-weight linear combination $\mathrm{Gm}_\Lambda(y) = G(y) + (3o+1)^{-1}\sum_{\eta \in \langle\psi\rangle\setminus\{1\}} \RePart g_\eta(y)$ of Ces\`aro-smoothed von~Mangoldt prime-power sums over the cyclic subgroup $\Lambda = \langle \psi \rangle$, with polar residues at $s=1$ explicitly subtracted. A windowed Landau oscillation theorem at exponent $\lambda = 3/2$ shows that to rule out all zeros of $L(s,\psi)$ in $\RePart(s) > 1/2$, it suffices to prove the \emph{one-sided} upper bound $\mathrm{Gm}_\Lambda(y) \le y^{1/2+\varepsilon}$ along a sequence of multiplicative intervals $[Y, Y^{3/2}]$ ($Y \to \infty$). This bound is achieved by realizing $\psi$ via global Artin reciprocity on families of ``host'' arithmetic varieties supplied by an automorphic window at threshold $C_t = 401$, whose Frobenius traces are simultaneously controlled by four deep engines: Moriwaki--Arakelov covolume positivity, Siegel--Weil theta correspondence and archimedean cone non-vanishing, rank-$3$ off-$K_0$ Fourier decay, and integral $p$-adic crystalline period bounds via Bhatt--Scholze prismatic $F$-crystals and Fontaine rings ($C \ge 40$). Finally, we provide a complete dictionary mapping classical mathematical objects to Lean~4 declarations and a three-step formal verification protocol for journal referees.
+
+\medskip
+\noindent\textbf{2020 Mathematics Subject Classification:} Primary 11M26; Secondary 11M06, 11F27, 11F80, 14G40, 14F30, 68V15.
+
+\smallskip
+\noindent\textbf{Keywords:} Generalized Riemann Hypothesis, Dirichlet $L$-functions, windowed Landau oscillation theorem, Siegel--Weil correspondence, Arakelov geometry, prismatic $F$-crystals, Lean~4 formal verification.
+\end{abstract}
+
+\bigskip
+\hrule
+\medskip
+\tableofcontents
+\medskip
+\hrule
+\bigskip
+
+% ============================================================================
+\section{Introduction and Main Statements}
+% ============================================================================
+
+\subsection{The mathematical intelligibility problem for massive formal proofs}
+
+In mathematics, a proof traditionally serves two distinct purposes: \emph{certifying} the truth of a theorem and \emph{explaining} the structural reason why it holds. At the scale of \texttt{riemann-lean} ($175,187$ Lean~4 files totaling $17.37$ million lines), these two functions split apart. On the one hand, the de~Bruijn principle reduces local logical trust to a small proof-checking kernel together with human inspection of the target definitions. On the other hand, no mathematical editorial board or specialist community can accept a landmark result as an opaque syntactic black box without:
+\begin{enumerate}
+    \item an explicit translation of internal type definitions into standard mathematical terminology;
+    \item the global deductive architecture linking the constituent theories;
+    \item the exact analytic inequality or geometric obstruction that prevents a zero from lying off the critical line $\RePart(s) = 1/2$.
+\end{enumerate}
+
+Exact topological analysis of the dependency DAG of \texttt{riemann-lean} ($N = 174,764$ internal modules reachable from \code{Main}, maximum depth $43$) reveals that the corpus is highly structured rather than monolithic: pure Newman--Girvan modularity maximization partitions the proof into $K^* = 10$ thematic communities with modularity $Q = 0.79154$, coupled near the apex by $18$ cross-diamond assembly theorems isolated by exact Shapley cone flow ($D+F$). Together with the root theorem and the $11$ intra-community dominator pillars, these $30$ articulation vertices suffice to reconstruct the entire proof chain.
+
+\smallskip
+\noindent\textbf{Methodological note and transparency on AI assistance.} Dependency extraction, Louvain clustering, Lengauer--Tarjan dominator trees, and Shapley $D+F$ articulation scores were computed deterministically by the open-source \texttt{interpretMath} pipeline~\cite{TothInterpretMath2026}. The mathematical prose and exposition of the present article were drafted with Large Language Model assistance starting from those $30$ extracted articulation theorems; every theorem statement, analytic formula, and literature attribution stated below was cross-checked directly against the corresponding Lean~4 source files in \texttt{riemann-lean}.
+
+\subsection{Statements of the main theorems}
+
+All root theorems in \code{Main.lean} and \code{Statements.lean} are stated directly in terms of the official definitions from the community library \texttt{Mathlib}~\cite{Mathlib2020} (\code{riemannZeta}, \code{DirichletCharacter}, \code{DirichletCharacter.LFunction}), with no intermediate redefinitions.
+
+\begin{theorem}[Non-vanishing in the half-plane $\RePart(s) > 1/2$, \code{Main.LFunction\_\hspace{0pt}ne\_\hspace{0pt}zero\_\hspace{0pt}of\_\hspace{0pt}half\_\hspace{0pt}lt\_\hspace{0pt}re}]
+\label{thm:right-half-plane}
+Let $N \ge 1$ be a natural number, $\chi : (\mathbb{Z}/N\mathbb{Z})^\times \to \mathbb{C}^\times$ a Dirichlet character modulo $N$ (primitive or imprimitive), and $s \in \mathbb{C}$. If $\RePart(s) > \frac{1}{2}$ and $(\chi, s) \neq (\mathbf{1}_N, 1)$, then
+\[
+L(s, \chi) \neq 0.
+\]
+\end{theorem}
+
+\begin{theorem}[Generalized Riemann Hypothesis for Dirichlet $L$-functions, \code{Main.LFunction\_\hspace{0pt}eq\_\hspace{0pt}zero\_\hspace{0pt}re}]
+\label{thm:grh}
+Let $N \ge 1$ be a natural number, $\chi$ a Dirichlet character modulo $N$, and $s \in \mathbb{C}$ in the critical strip $0 < \RePart(s) < 1$. If $L(s, \chi) = 0$, then
+\[
+\RePart(s) = \frac{1}{2}.
+\]
+\end{theorem}
+
+\begin{corollary}[Classical Riemann Hypothesis, \code{Main.riemannHypothesis}]
+\label{cor:rh}
+For every $s \in \mathbb{C}$ such that $\zeta(s) = 0$, if $s \notin \{-2, -4, -6, \dots\}$ and $s \neq 1$, then $\RePart(s) = \frac{1}{2}$.
+\end{corollary}
+
+Inspection of the top-level barrel \code{Supplements.Kernels.MainTheoremsAll} also uncovers a companion unconditional arithmetic theorem proved in parallel from the same Galois and automorphic foundations (though logically independent of the proof of Theorem~\ref{thm:grh}):
+
+\begin{theorem}[Polynomial bound on cyclotomic Selmer cohomology, \code{SmallClassNumbers.CorGKOf}]
+\label{thm:cor-gk}
+There exist absolute integer constants $C, A \in \mathbb{N}$ such that for every even integer $e \ge 2$, every family of coefficient rings $\mathcal{O}_\ell$ finitely generated over $\mathbb{Z}_\ell$ with ramification length $e_\ell := \len_{\mathcal{O}_\ell}(\mathcal{O}_\ell / \ell\mathcal{O}_\ell)$ (\code{eO}), and every finite set $L_s$ of primes $\ell \ge 5$ such that $\ell - 1$ does not divide $2e$ (i.e., $(\ell - 1) \nmid 2e$), the locally trivialized cyclotomic Selmer submodule
+\[
+\Sha_U(\chi_\ell^{-e}) \;\subset\; H^1\!\Big(\Gal(\overline{\mathbb{Q}}/\mathbb{Q}),\, \big(\mathcal{O}_\ell \otimes_{\mathbb{Z}_\ell} (\mathbb{Q}_\ell/\mathbb{Z}_\ell)\big)(\chi_\ell^{-e})\Big)
+\]
+(consisting of cohomology classes unramified outside $2\ell$ and locally trivial on decomposition subgroups at all places dividing $2\ell$) has finite $\mathcal{O}_\ell$-length and satisfies
+\[
+\sum_{\ell \in L_s} \frac{\log \ell}{e_\ell}\, \len_{\mathcal{O}_\ell}\!\big(\Sha_U(\chi_\ell^{-e})\big) \;\le\; C\,(e + 1)^A.
+\]
+\end{theorem}
+
+\subsection{High-level overview of the proof strategy}
+
+Why do classical analytic methods hit a barrier as soon as one tries to push zero-free regions from $\RePart(s) = 1$ down to $\RePart(s) = 1/2$? In the classical Hadamard--de la Vall\'ee~Poussin proof, the trigonometric inequality $3 + 4\cos\theta + \cos(2\theta) \ge 0$ rules out zeros on $\RePart(s) = 1$ by playing off the simple pole of $\zeta(s)$ at $s=1$, whose leverage decays away from the boundary. Conversely, Weil's proof for curves and varieties over a finite field $\mathbb{F}_q$ derives $\RePart(s) = 1/2$ from two geometric ingredients: a \emph{cohomological trace formula} (Lefschetz) and the \emph{positivity of an intersection pairing} (Hodge index / Castelnuovo--Severi positivity).
+
+The proof formalized in \texttt{riemann-lean} builds an indirect bridge between these two worlds over number fields, without appealing to an elusive ``geometry over $\mathbb{F}_1$''. It rests on four pillars:
+
+\begin{enumerate}
+    \item \textbf{A one-sided windowed Landau criterion on $[Y, Y^{3/2}]$.} For a primitive character $\psi$ of order $o$, one forms a Ces\`aro-smoothed Chebyshev sum weighted over the cyclic subgroup $\Lambda = \langle \psi \rangle$:
+    \[
+    \mathrm{Gm}_\Lambda(y) \;=\; G(y) + \frac{1}{3o + 1}\sum_{\chi \in \langle \psi \rangle \setminus \{1\}} \RePart\big(g_\chi(y)\big),
+    \]
+    with the polar main terms at $s=1$ explicitly subtracted. A Landau--Tur\'an oscillation theorem (\code{zeroFree\_of\_rpow\_window}) proves that one does \emph{not} need a two-sided bound on $|\mathrm{Gm}_\Lambda(y)|$ for all $y \ge y_0$: establishing the \emph{one-sided} upper bound $\mathrm{Gm}_\Lambda(y) \le y^\theta$ along a sequence of multiplicative windows $[Y_k, Y_k^{3/2}]$ ($Y_k \to \infty$) suffices to exclude all zeros of $L(s,\chi)$ ($\chi \in \Lambda$) in $\RePart(s) > \theta$.
+    \item \textbf{Artin--Frobenius embedding into ``host'' arithmetic varieties (\code{HostExW}).} To bound $\mathrm{Gm}_\Lambda(y)$ on a given window $[Y, Y^{3/2}]$, the proof constructs at scale $Y$ a host number field $E$ and a family of polarized arithmetic varieties (\code{FamP eps}) equipped with an Artin map realizing $\langle \psi \rangle$ with controlled Frobenius coset weights $\frac{4}{3o+1}$ and $\frac{3}{3o+1}$ (\code{Frame.Shares}). The prime-power sum up to $y$ is then majorized by Frobenius/Hecke traces on this family (\code{WindowInequalityOfArtinInputs}).
+    \item \textbf{Opening an automorphic window (\code{VWin} at threshold $C_t = 401$).} Supplying such host data at arbitrarily large scales (\code{supplyChi}) requires $\ell$-adic Galois representations attached to polarized cuspidal representations (\code{RowSrc}, built internally via a holomorphic Lefschetz formula in weight~$1$ and theta lifting), together with isobaric base change (\code{DefiniteNHolds}) and crystalline period comparisons on CM abelian schemes (\code{TopMainZj}).
+    \item \textbf{Connected global design selection via four engines (\code{TopG}, \code{EveryCharacterE}).} Extracting a ``smooth design'' (\code{DesignExists}) inside the candidate family that simultaneously satisfies all spectral, archimedean, and $p$-adic bounds forcing $\mathrm{Gm}_\Lambda(y) \le y^{1/2+\varepsilon}$ is achieved in \code{EveryCharacterE} by coupling: (a) Moriwaki--Arakelov covolume positivity (\code{CovolX}), (b) Siegel--Weil theta identities, M\'inguez type-II Howe duality, and archimedean cone non-vanishing (\code{NeConeA}), (c) rank-$3$ off-$K_0$ Fourier decay (\code{OffK0Closed}), and (d) crystalline period denominator bounds via Bhatt--Scholze prismatic $F$-crystals for $C \ge 40$.
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.97\textwidth}{!}{%
+\begin{tikzpicture}[
+    node distance=0.7cm and 0.6cm,
+    box/.style={draw=black!75, rounded corners=3pt, thick, align=center, font=\footnotesize, inner sep=6pt, fill=white},
+    stage/.style={draw=blue!45!black, rounded corners=4pt, thick, align=center, font=\footnotesize, inner sep=6.5pt, fill=blue!4},
+    pillar/.style={draw=teal!60!black, rounded corners=3pt, thick, align=center, font=\scriptsize, inner sep=5pt, fill=teal!5},
+    apex/.style={draw=red!65!black, rounded corners=4pt, very thick, align=center, font=\footnotesize\bfseries, inner sep=6.5pt, fill=red!5},
+    arr/.style={-{Stealth[length=2.4mm]}, thick, draw=black!70}
+]
+    % Stage 1
+    \node[stage, text width=14.6cm] (s1) {
+        \textbf{Stage 1 — Galois Engine \& Local Langlands} ($60,637$ modules, Ch.~3)\\[0.2em]
+        Weight-$1$ holomorphic Lefschetz formula (\code{GeoOne}) $+$ theta lift (\code{TLiftK}) $\Longrightarrow$ $\ell$-adic representations $r_{\pi,\iota} : \Gal(\overline{E}/E) \to \GL_n(\overline{\mathbb{Q}}_\ell)$ (\code{RowSrc}) \& local parameters (\code{RecTExists})
+    };
+
+    % Stage 2
+    \node[stage, text width=14.6cm, above=of s1] (s2) {
+        \textbf{Stage 2 — Automorphic Window $\mathrm{VWin}$ at Threshold $C_t = 401$} ($157,199$ modules, \code{TopMainZj})\\[0.3em]
+        Isobaric base change (\code{DefiniteNHolds}) $+$ Galois cohomology finiteness (\code{LitCoh}) $+$ CM abelian schemes \& Serre--Tate\\[0.25em]
+        $\Longrightarrow \forall \psi \in \mathcal{P},\; \mathrm{VWinAt}(\psi, 401) \;\; \xrightarrow{\;\code{supplyChi}\;} \;\; \text{host families on } [Y, Y^{3/2}]$
+    };
+
+    % Four Pillars
+    \node[pillar, text width=3.35cm, above left=0.8cm and -3.55cm of s2] (p1) {
+        \textbf{Pillar A: Arakelov \& Moriwaki} (Ch.~1, 7, 8, 10)\\
+        Arithmetic Hilbert--Samuel $\Rightarrow$ covolume threshold $C_0$ (\code{CovolX}, prop.~$L_3$)
+    };
+    \node[pillar, text width=3.35cm, right=0.28cm of p1] (p2) {
+        \textbf{Pillar B: Siegel--Weil \& Cone} (Ch.~2, 5, 6)\\
+        Howe duality, M\'inguez type~II \& archimedean cone (\code{NeConeA})
+    };
+    \node[pillar, text width=3.35cm, right=0.28cm of p2] (p3) {
+        \textbf{Pillar C: Harmonic Analysis} (Ch.~4)\\
+        Rank-$3$ off-$K_0$ Fourier decay on flags (\code{OffK0Closed})
+    };
+    \node[pillar, text width=3.35cm, right=0.28cm of p3] (p4) {
+        \textbf{Pillar D: $p$-adic Hodge} (Ch.~9)\\
+        Bhatt--Scholze $F$-crystals, $B_{\mathrm{cris}}/B_{\mathrm{dR}}$, $C \ge 40$ \& primes $2,3$
+    };
+
+    % Stage 3
+    \node[stage, text width=14.6cm, above=3.65cm of s2] (s3) {
+        \textbf{Stage 3 — Central Junction \& Window Inequality} (\code{EveryCharacterE}, \code{plugWin})\\[0.3em]
+        Connected smooth design (\code{TopG} at $\lambda = 3/2$) $\Longrightarrow \mathrm{Gm}_\Lambda(y) \le y^{1/2+\varepsilon}$ on $[Y, Y^{3/2}]$\\[0.45em]
+        $\xrightarrow{\;\text{Landau (\code{zeroFree\_of\_rpow\_window})}\;}\; \mathrm{ZeroFreeAll} \;\xrightarrow{\;\code{imprimitive}\;}\; L(s,\chi) \neq 0 \text{ for } \RePart(s) > 1/2$ (\code{EveryCharacter})
+    };
+
+    % Stage 4
+    \node[apex, text width=10.1cm, above=0.8cm of s3, xshift=-2.15cm] (s4) {
+        \textbf{Stage 4 — Functional Equation \& Critical Strip} (\code{Main})\\[0.2em]
+        Symmetry $\Lambda(s,\chi) \leftrightarrow \Lambda(1-s,\chi^{-1})$, $\Gamma_{\mathbb{R}} \neq 0$, and Euler factors $|p^{-s}| < 1$\\[0.15em]
+        $\Longrightarrow$ \textbf{Theorem~\ref{thm:grh}: $0 < \RePart(s) < 1 \wedge L(s,\chi)=0 \Rightarrow \RePart(s) = 1/2$}
+    };
+
+    \node[box, text width=3.9cm, right=0.45cm of s4] (cor) {
+        \textbf{Parallel Branch}\\
+        (\code{CorGKOf}, Thm.~\ref{thm:cor-gk})\\
+        $\Un(3)/\mathbb{Q}(\sqrt{-3})$ descent \& Kato (\code{KatoO}) $\Rightarrow$ bound on $\Sha_U(\chi_\ell^{-e})$
+    };
+
+    \draw[arr] (s1) -- (s2);
+    \draw[arr] (p1.north) -- (p1.north |- s3.south);
+    \draw[arr] (p2.north) -- (p2.north |- s3.south);
+    \draw[arr] (p3.north) -- (p3.north |- s3.south);
+    \draw[arr] (p4.north) -- (p4.north |- s3.south);
+    \draw[arr] (s2.west) -- ++(-0.35,0) |- (s3.west);
+    \draw[arr] (s3.north -| s4.south) -- (s4.south);
+    \draw[arr, dashed] (s2.east) -- ++(0.35,0) |- (cor.east);
+
+    \path ([shift={(-0.18,-0.22)}]current bounding box.south west) rectangle ([shift={(0.18,0.22)}]current bounding box.north east);
+\end{tikzpicture}%
+}
+\caption{Global deductive architecture of \texttt{riemann-lean} reconstructed from the $30$ articulation vertices ($K^* = 10$, $Q = 0.79154$).}
+\label{fig:architecture}
+\end{figure}
+
+% ============================================================================
+\section{Analytic Reduction: Smoothed Chebyshev Sums, Multiplicative Windows, and Landau's Criterion}
+\label{sec:analytic}
+% ============================================================================
+
+This section presents the purely analytic layer of the proof (modules \code{Formalism.HC.An}, \code{ExplicitFormulaErrorOfHostConditions}, \code{ZeroFreeOfRpowWindow}, \code{Imprimitive}, \code{CritLine}, and \code{ClaimStrip}), reducing GRH to a one-sided upper bound on multiplicative intervals.
+
+\subsection{Ces\`aro-smoothed von~Mangoldt sums and the cyclic packet $\mathrm{Gm}_\Lambda$}
+
+Let $\Lambda(n)$ denote the classical von~Mangoldt function ($\Lambda(p^k) = \log p$ for prime powers $p^k$, $k \ge 1$, and $0$ otherwise) and $\gamma$ the Euler--Mascheroni constant.
+
+\begin{definition}[Smoothed sums $G$ and $g_\chi$, \code{Formalism.HC.An}]
+\label{def:smoothed-sums}
+For every real $y > 0$ and every Dirichlet character $\chi$ modulo $N \ge 1$, set:
+\begin{align}
+G(y) &\;:=\; \sum_{1 \le n \le \lfloor y \rfloor} \Lambda(n)\,\max\!\left(\frac{y}{n} - 1,\, 0\right) \;-\; y\big(\log y - 1 - \gamma\big), \label{eq:Gy}\\
+g_\chi(y) &\;:=\; \begin{cases}
+G(y) & \text{if } \chi = \mathbf{1}_N, \\[0.5em]
+\displaystyle\sum_{1 \le n \le \lfloor y \rfloor} \Lambda(n)\,\chi(n)\,\max\!\left(\frac{y}{n} - 1,\, 0\right) \;+\; y\,\frac{L'(1, \chi)}{L(1, \chi)} & \text{if } \chi \neq \mathbf{1}_N.
+\end{cases} \label{eq:gchi}
+\end{align}
+\end{definition}
+
+\begin{remark}[Mellin inversion interpretation]
+The Ces\`aro kernel $k(u) = \max(u^{-1} - 1, 0)$ has Mellin transform $\int_0^1 (u^{-1}-1) u^{s}\, \frac{du}{u} = \frac{1}{s(s-1)}$ ($\RePart(s) > 1$). By the smoothed Perron formula:
+\[
+\sum_{1 \le n \le y} \Lambda(n)\,\chi(n)\left(\frac{y}{n} - 1\right) \;=\; \frac{1}{2\pi i}\int_{(c)} \left(-\frac{L'(s,\chi)}{L(s,\chi)}\right) \frac{y^s}{s(s-1)}\, ds \qquad (c > 1).
+\]
+When $\chi = \mathbf{1}_1$, the double pole of $-\frac{\zeta'(s)}{\zeta(s)}\frac{y^s}{s(s-1)}$ at $s=1$ (using $-\zeta'(s)/\zeta(s) = (s-1)^{-1} - \gamma + O(s-1)$) has exact residue $y(\log y - 1 - \gamma)$. When $\chi \neq \mathbf{1}_N$ is primitive and non-trivial, $L(1,\chi) \neq 0$ and the simple pole of $(s-1)^{-1}$ at $s=1$ has residue $-y\,\frac{L'(1,\chi)}{L(1,\chi)}$. Subtracting these exact polar terms in~\eqref{eq:Gy}--\eqref{eq:gchi} isolates \emph{purely the sum over non-trivial zeros $\rho$}:
+\[
+g_\chi(y) \;=\; -\sum_{\rho} \frac{y^\rho}{\rho(\rho - 1)} + O(\log y),
+\]
+where absolute convergence over $\rho$ is ensured by the quadratic denominator $\rho(\rho-1)$.
+\end{remark}
+
+Let $\mathcal{P}$ (\code{PChar}) denote the set of pairs $(f_\psi, \psi)$ where $f_\psi \ge 1$ and $\psi$ is a \emph{primitive} Dirichlet character of conductor $f_\psi$. To each $\psi \in \mathcal{P}$, the formalization associates the primitive characters inducing the powers of $\psi$:
+\[
+\Lambda_\psi \;=\; \{\,\mathrm{prim}(\psi^k) : k \in \mathbb{Z}\,\} \subset \mathcal{P}, \qquad o \;:=\; |\langle \psi \rangle| \ge 1,
+\]
+and sets $\Lambda_\psi^\circ := \Lambda_\psi \setminus \{\mathbf{1}_1\}$ (\code{Level.Nt}).
+
+\begin{definition}[Master cyclic packet function, \code{Formalism.HC.Level.Gm}]
+\label{def:Gm}
+For $\Lambda = \Lambda_\psi$ of order $o = |\langle \psi \rangle|$ (with \code{psK = none}), the weighted Chebyshev packet function is the real-valued function defined for $y > 0$ by
+\begin{equation}
+\label{eq:Gm}
+\mathrm{Gm}_\Lambda(y) \;:=\; G(y) \;+\; \frac{1}{3o + 1}\sum_{\eta \in \Lambda_\psi^\circ} \RePart\big(g_\eta(y)\big).
+\end{equation}
+\end{definition}
+
+The weight $(3o + 1)^{-1}$ is crucial: since $|\Lambda_\psi^\circ| \le o - 1$, for every integer $n$ coprime to $f_\psi$, the total coefficient multiplying $\Lambda(n)$ in $\mathrm{Gm}_\Lambda(y)$ satisfies
+\[
+w_\Lambda(n) \;=\; 1 + \frac{1}{3o + 1}\sum_{\eta \in \Lambda_\psi^\circ} \RePart\big(\eta(n)\big) \;\ge\; 1 - \frac{o - 1}{3o + 1} \;=\; \frac{2o + 2}{3o + 1} \;>\; \frac{2}{3} \;>\; 0.
+\]
+Hence the underlying Dirichlet series has \textbf{strictly positive coefficients}, enabling Landau--Pringsheim positivity arguments while coupling $\zeta(s)$ simultaneously to the self-adjoint set ($\eta \leftrightarrow \eta^{-1}$) of all non-trivial powers of $\psi$.
+
+\subsection{Landau's oscillation criterion on multiplicative windows $[Y, Y^{1+\delta}]$}
+
+The analytic hinge connecting $\mathrm{Gm}_\Lambda(y)$ to zeros of $L(s, \psi)$ is formalized in \code{Deduction.zeroFree\_of\_rpow\_window} and \code{UpperTheory.Comparison2.formB}.
+
+\begin{proposition}[Zero-freeness from multiplicative windows]
+\label{prop:landau-window}
+Let $\psi \in \mathcal{P}$ be a primitive Dirichlet character, $\Lambda = \Lambda_\psi$, $\theta \in (0, 1)$, $\delta > 0$, and $C > 0$. Suppose that for every threshold $Y_0 \in \mathbb{R}$, there exists a scale $Y \ge Y_0$ such that
+\begin{equation}
+\label{eq:window-bound}
+\forall y \in [Y,\, Y^{1+\delta}], \qquad \mathrm{Gm}_\Lambda(y) \;\le\; C\, y^\theta.
+\end{equation}
+Then for every $\eta \in \Lambda_\psi$ (in particular for $\eta = \psi$) and every $s \in \mathbb{C}$ with $\RePart(s) > \theta$ (and $s \neq 1$ if $\eta = \mathbf{1}_1$), one has $L(s, \eta) \neq 0$.
+\end{proposition}
+
+\begin{proof}[Proof mechanism (\code{lemmaL} / \code{windowHyp\_of\_rpow})]
+Why does a \emph{one-sided} bound restricted to a sequence of intervals $[Y, Y^{1+\delta}]$ suffice?
+\begin{enumerate}
+    \item Suppose by contradiction that the supremum of real parts of zeros across the packet, $\beta_{\max} := \sup\{\RePart(\rho) : \exists \eta \in \Lambda_\psi,\, L(\rho,\eta) = 0\}$, satisfies $\beta_{\max} > \theta$.
+    \item If $\beta_{\max}$ is attained by a real zero $\rho = \beta_0 \in (\theta, 1)$, then positivity of the Dirichlet coefficients $w_\Lambda(n) > 0$ (Landau's theorem) or the explicit term $-\frac{y^{\beta_0}}{\beta_0(\beta_0-1)} > 0$ (since $0 < \beta_0 < 1 \Rightarrow \beta_0(\beta_0-1) < 0$) yields a positive contribution growing like $+c\,y^{\beta_0}$.
+    \item In general, conjugate pairs $\rho = \beta + i\tau$ and $\overline{\rho} = \beta - i\tau$ approaching $\beta_{\max}$ ($\beta > \theta + 2\eta_0$) produce an almost-periodic trigonometric sum in the logarithmic variable $u = \log y$. Over any logarithmic interval $[\log Y, (1+\delta)\log Y]$ of length $\delta \log Y \to +\infty$ as $Y \to +\infty$, a positive Fej\'er-kernel / Tur\'an--Landau power-sum argument on finitely many dominant frequencies (combined with quadratic decay $|\rho(\rho-1)|^{-1}$ of high ordinates $|\tau|$) forces at least one point $y_* \in [Y, Y^{1+\delta}]$ where $\mathrm{Gm}_\Lambda(y_*) \ge c_0\, y_*^{\beta - \eta_0}$.
+    \item For $Y \ge Y_0$ sufficiently large, $c_0\, y_*^{\beta - \eta_0} \le \mathrm{Gm}_\Lambda(y_*) \le C\, y_*^\theta$ contradicts $\beta - \eta_0 > \theta$.
+\end{enumerate}
+In \code{EveryCharacter.lean}, this proposition is invoked at the explicit window exponent $\lambda = 1 + \delta = \frac{3}{2}$ ($\delta = \frac{1}{2}$) for all $\theta = \frac{1}{2} + \varepsilon$ with $0 < \varepsilon < \min(\varepsilon_1, \varepsilon_3)$, yielding zero-freeness on $\RePart(s) > \frac{1}{2}$ (\code{ZeroFreeAll}).
+\end{proof}
+
+\subsection{From primitive characters on $\RePart(s) > 1/2$ to the full critical strip}
+
+Once \code{ZeroFreeAll} ($\forall \psi \in \mathcal{P},\; \forall s \in \mathbb{C},\; \RePart(s) > 1/2 \Rightarrow (s \neq 1 \vee \psi \neq \mathbf{1}_1) \Rightarrow L(s,\psi) \neq 0$) is proved, deducing Theorems~\ref{thm:right-half-plane} and~\ref{thm:grh} and Corollary~\ref{cor:rh} is completely elementary and verified in under a hundred lines (\code{Imprimitive.lean}, \code{CritLine.lean}, \code{ClaimStrip.lean}). We reproduce the exact formal argument.
+
+\begin{proposition}[Imprimitive extension and functional reflection]
+\label{prop:strip-deduction}
+Assume \code{ZeroFreeAll} holds. Then Theorems~\ref{thm:right-half-plane} and~\ref{thm:grh} and Corollary~\ref{cor:rh} follow.
+\end{proposition}
+
+\begin{proof}
+\emph{1. Imprimitive characters on $\RePart(s) > 1/2$ (\code{UpperTheory.Top.imprimitive}).} Let $\chi$ be a Dirichlet character modulo $N \ge 1$ of conductor $f_\chi \mid N$ and primitive character $\chi_{\mathrm{prim}}$ modulo $f_\chi$. For any prime $p \ge 2$ and any $s \in \mathbb{C}$ with $\RePart(s) > 0$, $|\chi_{\mathrm{prim}}(p)| \le 1$ and $|p^{-s}| = p^{-\RePart(s)} < 1$, whence
+\begin{equation}
+\label{eq:euler-factor}
+\big|1 - \chi_{\mathrm{prim}}(p)\,p^{-s}\big| \;\ge\; 1 - |\chi_{\mathrm{prim}}(p)|\,p^{-\RePart(s)} \;>\; 0 \qquad (\forall \RePart(s) > 0).
+\end{equation}
+By the level-change identity (\code{DirichletCharacter.LFunction\_changeLevel}), for $(\chi, s) \neq (\mathbf{1}_N, 1)$,
+\begin{equation}
+\label{eq:change-level}
+L(s, \chi) \;=\; L(s, \chi_{\mathrm{prim}})\,\prod_{p \mid N,\; p \nmid f_\chi} \big(1 - \chi_{\mathrm{prim}}(p)\,p^{-s}\big).
+\end{equation}
+For $\RePart(s) > 1/2$, $L(s, \chi_{\mathrm{prim}}) \neq 0$ by \code{ZeroFreeAll} and each finite Euler factor is non-zero by~\eqref{eq:euler-factor}. Thus $L(s,\chi) \neq 0$, proving Theorem~\ref{thm:right-half-plane} (\code{UpperTheory.EveryCharacter}).
+
+\smallskip
+\emph{2. Primitive characters in $0 < \RePart(s) < 1$ (\code{Formalism.VW.critLine}).} Let $\chi$ be primitive modulo $N$ and $0 < \RePart(s) < 1$ with $L(s, \chi) = 0$ (so $s \notin \{0, 1\}$). The case $\RePart(s) > 1/2$ contradicts Step~1. If $0 < \RePart(s) < 1/2$, write $L(s,\chi) = \Lambda(s,\chi) / \gamma_\infty(s,\chi)$, where the archimedean factor $\gamma_\infty(s,\chi) = \Gamma_{\mathbb{R}}(s + \mathfrak{a}_\chi)$ ($\mathfrak{a}_\chi \in \{0,1\}$) never vanishes on $\RePart(s) > 0$ (\code{gammaFactor\_ne\_zero}). Hence $\Lambda(s,\chi) = 0$. By the functional equation for $\chi^{-1}$ (also primitive of conductor $N$), $\Lambda(1-s, \chi^{-1}) = 0$, which implies $L(1-s, \chi^{-1}) = 0$ with $\RePart(1-s) = 1 - \RePart(s) > 1/2$ and $1 - s \neq 1$, contradicting Step~1 applied to $\chi^{-1}$. Therefore $\RePart(s) = 1/2$.
+
+\smallskip
+\emph{3. Arbitrary characters in $0 < \RePart(s) < 1$ (\code{Claim.strip}).} Let $\chi$ modulo $N$ be arbitrary and $0 < \RePart(s) < 1$ with $L(s,\chi) = 0$. Since $\RePart(s) > 0$, inequality~\eqref{eq:euler-factor} holds across the \emph{entire} critical strip: none of the finitely many Euler factors in~\eqref{eq:change-level} can vanish (\code{Claim.factor\_ne\_zero}). Consequently $L(s, \chi_{\mathrm{prim}}) = 0$ (\code{Claim.prim\_zero}), and Step~2 applied to $\chi_{\mathrm{prim}}$ yields $\RePart(s) = 1/2$ (Theorem~\ref{thm:grh}). Specializing to $N=1, \chi = \mathbf{1}_1$ ($L(s, \mathbf{1}_1) = \zeta(s)$) and accounting for the trivial zeros of $\zeta(s) = \xi(s)/\Gamma_{\mathbb{R}}(s)$ at the poles $s = -2(n+1)$ ($n \in \mathbb{N}$) of $\Gamma_{\mathbb{R}}(s) = \pi^{-s/2}\Gamma(s/2)$ gives Corollary~\ref{cor:rh} (\code{RiemannHypothesisOfEveryCharacter}).
+\end{proof}
+
+% ============================================================================
+\section{Artin--Frobenius Realization and the Automorphic Window}
+\label{sec:automorphic-window}
+% ============================================================================
+
+The entire arithmetic-geometric core of the proof is devoted to establishing the window bound~\eqref{eq:window-bound} with $\lambda = 1+\delta = 3/2$ and $\theta = \frac{1}{2} + \varepsilon$ for arbitrarily small $\varepsilon > 0$ and every primitive character $\psi \in \mathcal{P}$.
+
+\subsection{Host data, Frobenius coset equidistribution, and trace bounds}
+
+To link the analytic sum $\mathrm{Gm}_\Lambda(y)$ in~\eqref{eq:Gm} to algebraic geometry, the modules \code{Formalism.HC.Frame}, \code{HostRaw}, \code{Supply}, and \code{WindowInequalityOfArtinInputs} introduce \emph{host data} (\code{Host R}) attached to a finite frame $\varphi$ (\code{Frame}) of order $o = |\langle \psi \rangle|$:
+\begin{itemize}
+    \item A host number field $E$ and an Artin reciprocity homomorphism $\mathrm{art}_H : (\mathbb{Z}/\cond_H\mathbb{Z})^\times \to \varphi.\mathrm{GG}$ such that, for a character $\theta_0$ of $\varphi.\mathrm{GG}$, the induced Dirichlet character $\theta_0 \circ \mathrm{art}_H$ has $\psi$ as its underlying primitive character (\code{HostRaw.IsPrimOf}).
+    \item A distinguished subset $A_0 \subset A$ of the finite parameter group and a non-empty finite target subset $T_H \subset A$ (\code{TT}) whose translates approximate the rational coset weights
+    \begin{equation}
+    \label{eq:shares-weights}
+    \lambda_\varphi(\gamma) \;:=\; \frac{4\,\mathbf{1}_{A_0}(\gamma) + 3\,\mathbf{1}_{A \setminus A_0}(\gamma)}{3o + 1}, \qquad \left|\frac{|\{t \in T_H : t - \gamma \in A_0\}|}{|T_H|} - \lambda_\varphi(\gamma)\right| \;\le\; \delta,
+    \end{equation}
+    (\code{Frame.Shares}, formalized in unnormalized form $\big||\{t \in T_H : t - \gamma \in A_0\}| - \lambda_\varphi(\gamma)\,|T_H|\big| \le \delta\,|T_H|$). Note the exact arithmetic match between the denominator $3o + 1$ in~\eqref{eq:shares-weights} and the weight $(3o + 1)^{-1}$ in~\eqref{eq:Gm}: the difference $4 - 3 = 1$ between $A_0$ and $A \setminus A_0$, divided by $3o + 1$, generates via finite Fourier inversion on the cyclic group of order $o$ precisely the combination $G(y) + (3o+1)^{-1}\sum_{\eta \neq 1}\RePart g_\eta(y)$ up to a positive main term.
+    \item For each scale parameter $x$ ranging over a window $[Y, Y^\lambda]$ ($\lambda = 3/2$), an indexed family of arithmetic data $D(x, i)$ (\code{FamP eps}) carrying compatible systems whose unramified Frobenius traces majorize the prime-power contributions to~\eqref{eq:Gm} up to $O(x^{1/2 + \varepsilon})$ (\code{CoreAtH} $\Rightarrow$ \code{ChebyshevInequalityOnWindows}).
+\end{itemize}
+
+In \code{ZeroFreeAllOfTopG.lean}, this bridge is factorized into two predicates:
+\begin{enumerate}
+    \item \textbf{Per-character host supply (\code{HostExW (3/2) (GChi $\psi$).req}):} for every $\psi \in \mathcal{P}$, existence of admissible host frames at arbitrarily large scales for $\Lambda_\psi$ (\code{EAtH (Level.cyc $\psi$)} with discriminant/volume bound \code{VVle}).
+    \item \textbf{Global smooth-design connectedness (\code{TopG}):} for every $\lambda > 1$ and local-global requirement $G$, whenever \code{HostExW $\lambda$ G.req} holds, the subclass of families satisfying global Schur and ramification bounds (\code{ChainTied}) is inhabited at every precision $\varepsilon > 0$ (\code{FamilyClassConnected (G.cls $\lambda$)}).
+\end{enumerate}
+
+\subsection{Stage 1: Galois representations via weight-$1$ Lefschetz formula and theta lift}
+
+Rather than assuming external global Langlands functoriality axioms, \texttt{riemann-lean} proves internally ($60,637$ modules, Chapter~3) the existence of Galois representations attached to polarized cuspidal representations:
+
+\begin{proposition}[Strong Galois realization, \code{RowSrc} / \code{lem\_00012}]
+\label{prop:rowsrc}
+For every CM field $E$, algebraic closure $\Omega$, prime $\ell$, isomorphism $\iota$, and pair $(\pi, \chi)$ consisting of a regular algebraic cuspidal automorphic representation $\pi$ of $\GL_n(\mathbb{A}_E)$ polarized by $\chi$ (\code{PolarizedPair $\pi$ $\chi$}), there exist a continuous Galois representation
+\[
+r_{\pi,\iota} : \Gal(\Omega / E) \longrightarrow \GL_n(\overline{\mathbb{Q}}_\ell),
+\]
+an integer Weil weight $\mathrm{wt} \in \mathbb{Z}$, and Hodge--Tate weight multisets $\mathrm{HT}$ satisfying local-global compatibility at unramified and potentially crystalline places (\code{UpperTheory.GalStar.Row0b recT}).
+\end{proposition}
+
+\noindent\textit{Internal construction chain:}
+\begin{itemize}
+    \item \code{GeometricRealizationOfWeightOne} (\code{lem\_01791}, $45,068$ modules) proves a holomorphic Lefschetz fixed-point formula on smooth models and crystalline flag towers (\code{HolomorphicLefschetzFormula}) to construct coherent weight-$1$ geometric realizations (\code{GeoOne}, via congruences with higher-weight forms over \'etale-Witt towers).
+    \item \code{Development} (\code{lem\_00302}) and \code{GaloisRepresentationsOfThetaLift} (\code{lem\_00037}, $60,637$ modules) combine \code{GeoOne} with theta kernels and Parseval identities (\code{TLiftK}) to transfer these representations from unitary groups to polarized pairs on $\GL_n$, yielding \code{RowSrc} (\code{galoisLocalGlobalStrong\_recParameter}) together with local Langlands parameter existence (\code{RecTExists}).
+\end{itemize}
+
+\subsection{Stage 2: Opening the automorphic window $\mathrm{VWin}$ at threshold $C_t = 401$ (\code{TopMainZj})}
+
+The highest-scoring Shapley hub in the entire proof DAG ($\mathrm{Score}_{D+F} = 0.15411$, dependency cone of $157,199$ modules or $89.95\%$ of the corpus) is \code{TopMainZj} (\code{lem\_00010}).
+
+\begin{proposition}[Opening the automorphic window, \code{automorphic\_window\_of\_inputs}]
+\label{prop:vwin}
+From the Galois realization \code{RowSrc} (which discharges \code{OpenImageCondition} and \code{RowT}) and isobaric base change \code{BaseChangeIsobaricN} (\code{DefiniteNHolds}, \code{lem\_00011}, $34,759$ modules), one obtains the global automorphic window \code{UpperTheory.Top.VWin}:
+\begin{equation}
+\label{eq:vwin}
+\forall \psi \in \mathcal{P}, \qquad \mathrm{VWinAt}(\psi, 401).
+\end{equation}
+Via \code{UpperTheory.Top.supplyChi}, condition~\eqref{eq:vwin} together with admissible twisted character classes (\code{admissibleClassesTwistedChar}) implies, for every $\psi \in \mathcal{P}$, the host supply property \code{HostExW (3/2) (GChi $\psi$).req}:
+\[
+\forall \psi \in \mathcal{P}, \qquad \operatorname{HostExW}\!\left(\frac{3}{2},\, (\mathrm{GChi}\;\psi).\mathrm{req}\right).
+\]
+\end{proposition}
+
+\noindent\textit{Ingredients assembled in \code{TopMainZj.lean}:}
+Direct inspection of \code{TopMainZj.lean} and \code{GlobalTheory.Published} shows that \code{VWin} combines four internally proved packages:
+\begin{enumerate}
+    \item \textbf{$p$-adic representation theory of $\GL_n(F_w)$ (\code{LitLocAlt}):} Bernstein--Zelevinsky finiteness and geometric lemma~\cite{BernsteinZelevinsky1977}, irreducibility of unitary Bernstein products, Zelevinsky polynomial ring, Moy--Prasad--Jacquet isomorphism, Langlands multisegment classification, local converse theorem, and Green regular characters.
+    \item \textbf{Global automorphic theory and lifting (\code{LiteratureAutomorphyHypothesis}):} rapid decay of cusp forms, Harish-Chandra finiteness, Jacquet--Shalika rigidity, Gelfand--Kazhdan duality, isobaric base change (\code{DefiniteNHolds}), depth-zero residual automorphy lifting (\code{WeakOfAtt}, \code{lem\_00032}), Clozel's archimedean purity lemma~\cite{Clozel1990} (\code{ClozelPurity.lean}, reflection symmetry $z \mapsto w_0 - z$ of infinitesimal characters of regular algebraic cuspidal representations of $\GL_a(\mathbb{A}_E)$), and Berger's $p$-adic monodromy theorem~\cite{Berger2002} (\code{DeRhamPotSemistable.lean}: continuous $\mathbb{Q}_\ell$-linear de~Rham representations of $G_K$ are potentially semistable, \code{IsDR $\to$ IsPst}).
+    \item \textbf{Galois cohomology finiteness (\code{LitCoh}, \code{lem\_00028} \code{TemperedProductOfSquareIntegrable}, $146,269$ modules):} global and local Euler--Poincar\'e characteristics over $p$-adic cyclotomic fields and exhaustion of archimedean discrete series $K$-types.
+    \item \textbf{CM abelian schemes and periods (\code{LiteratureCMHypothesis}):} Grothendieck deformation theory, dual crystal and smooth crystalline lift, Serre--Tate good reduction, Gauss--Manin period comparison, main theorem of complex multiplication, Siegel--Klingen--Deligne--Ribet congruences, and Hecke--Tate functional equations.
+\end{enumerate}
+The explicit integer constant $C_t = 401$ in $\mathrm{VWinAt}(\psi, 401)$ is the rank/exponent threshold above which density and patching arguments (\code{DenseThresholdCases}) stabilize residual automorphy across the scale window.
+
+% ============================================================================
+\section{The Four Geometric and Analytic Pillars of the Global Bound (\code{TopG})}
+\label{sec:four-pillars}
+% ============================================================================
+
+To establish the universal connectedness principle \code{UpperTheory.Top.TopG} (\code{ShapeWin.lean} and \code{EveryCharacterE.lean}), \code{ShapeOf.lean} reduces \code{TopG} to constructing a witness in the global hypothesis bundle \code{Hyps S0.NL DRS}. This witness is built in \code{EveryCharacterE.hypsE2} (\code{lem\_00255}, cone of $100,448$ modules) and closed unconditionally in \code{EveryCharacterOfLiteratureOfVWin} (\code{lem\_00041}, cone of $150,885$ modules) by uniting four independent theories matching the Louvain community structure.
+
+\subsection{Pillar A: Arakelov geometry, Moriwaki bigness, and covolume threshold (\code{CovolX})}
+
+\emph{Communities 1, 7, 8, and 10 — $68,825$ internal modules; gateways \code{lem\_101721}, \code{lem\_68379}, \code{lem\_01817}, \code{lem\_00535}.}
+
+Constructing a non-zero global arithmetic section of small archimedean norm on $\mathcal{X} \to \mathrm{Spec}\,\mathcal{O}_E$ via Minkowski--Siegel--Arakelov geometry requires lower bounds on the arithmetic volume of a hermitian line bundle $(\overline{\mathcal{L}}, \|\cdot\|)$, i.e., upper bounds on lattice covolumes across level towers:
+\begin{itemize}
+    \item The repository formalizes from scratch \textbf{functorial resolution of singularities and ideal principalisation in characteristic zero} (\code{Development.ResolutionOfSingularities}, \code{BlowupSequence}, strict normal crossings divisors \code{IsStrictNormalCrossings}), together with the Poincar\'e--Lelong formula and arithmetic Hilbert--Samuel theorem (\code{arithHilbertSamuel\_of\_principalisation}).
+    \item Building on this, \code{TopCovolSlim2Use} (\code{lem\_01817}, $6,076$ dominated lemmas) and \code{HilbertSamuelG3OfMoriwaki.lean} apply Moriwaki's arithmetic volume and self-intersection inequalities~\cite{Moriwaki2000} (\code{MoriwakiHSStatement}, \code{MoriwakiBigStatement}) for smooth hermitian bundles nef on fibers (\code{IsSmoothHerm}, \code{NefOnFibres}), toroidal compactifications (\code{ToroidalForFanKS}, \code{SiegelToroidalIntegral}), semi-negativity of semi-abelian Lie algebras, and Grothendieck / Scholze--Weinstein deformations.
+    \item In parallel, \code{GoodTowerVolumeTheorem} (\code{lem\_101721}, Chapter~1) and \code{HeightBoundOfDeepGood} (\code{lem\_68379}, Chapter~7) control degree and height growth in deep level towers.
+    \item Their synthesis in \code{CovolumeOfSlimAndHyp} (\code{lem\_00535}, Chapter~10) proves \code{GlobalTheory.CovTop.CovolX}:
+    \begin{equation}
+    \label{eq:covolx}
+    \exists C_0 \ge 0, \quad \forall C \ge C_0, \qquad (p.S\;\mathrm{false}).L_3\big(p.N\;C\;CH\big),
+    \end{equation}
+    ensuring in \code{EveryCharacterE.lean} (step~\code{hL3}) that once the amplification parameter $C = \max(C_{F_0}, C_{F_1})$ exceeds $C_0$, linked bundles on \code{GridA} satisfy covolume positivity $L_3$ (\code{linked\_bundles\_l3\_of\_open}).
+\end{itemize}
+
+\subsection{Pillar B: Siegel--Weil correspondence, Howe duality, and archimedean cone}
+
+\emph{Communities 2, 5, and 6 — $56,831$ internal modules; gateways \code{lem\_00469}, \code{lem\_01452}, \code{lem\_05210}, \code{lem\_65889}.}
+
+To relate arithmetic sections to automorphic Fourier--Whittaker coefficients without identical vanishing of the theta lift:
+\begin{itemize}
+    \item \code{ThetaIntegralsAgree} and \code{LocalMatching} formalize the convergent unitary Siegel--Weil identity~\cite{KudlaRallis1994} (\code{SiegelWeilUnitaryConvergent2}), real and unramified Howe duality~\cite{Howe1979} (\code{howeUnram\_holds}), and M\'inguez's explicit local Howe correspondence for type-II dual pairs $\GL_n(k) \times \GL_m(k)$ over non-archimedean local fields~\cite{Minguez2008} (\code{MinguezThetaGL} in \code{HypothesesAbsDet.lean}, \code{theta\_integrals\_of\_minguez} in \code{ThetaIntegralsOfMinguez.lean}).
+    \item This yields separation by Hecke/level functionals (\code{FunctionalsSeparate}), rationality of theta structures (\code{RowRat}), and adelic grid evaluation \code{EvLgG (GridA (max $C_{F_0}$ $C_{F_1}$))}.
+    \item At the archimedean place, \code{NonexceptionalConeArchimedean} (\code{lem\_00469}, Chapter~6) proves \code{NeConeA}: existence of a polynomial test vector $f$ in the Weil--Fock model whose Haar orbital integral over the non-exceptional cone is non-zero, ruling out archimedean kernel degeneration.
+    \item Finally, \code{lem\_65889} (Chapter~5, \code{GL3Theta}) aligns standard Satake parameters with the global Artin reciprocity kernel on CM varieties.
+\end{itemize}
+
+\subsection{Pillar C: Harmonic analysis and off-$K_0$ Fourier decay (\code{OffK0Closed})}
+
+\emph{Community 4 — $15,539$ internal modules; gateway \code{lem\_07476}.}
+
+When averaging operator traces across congruence towers and flag varieties (\code{LFlag}), non-generic terms outside the maximal compact subgroup $K_0$ or degenerate rank-$3$ orbits could spoil the $1/2 + \varepsilon$ exponent. \code{OffK0Closed.offDiag} (\code{lem\_07476}) exploits unitary branching multiplicity one and a spectral gap (\code{MultiplicityOneUnitaryBranchingOfGapHyp}) to prove rank-$3$ off-diagonal Fourier decay (\code{FourierDecayAlt}), feeding \code{selection\_closed\_of\_wu\_decay} (\code{hC5}) in \code{ShapeWin.lean}.
+
+\subsection{Pillar D: Integral $p$-adic Hodge theory, bounds $C \ge 40$, and primes $p \in \{2, 3\}$}
+
+\emph{Community 9 — $7,227$ internal modules; gateways \code{lem\_94874}, \code{lem\_116027}.}
+
+At places of bad reduction or wild ramification (notably $p = 2, 3$ and primes dividing the cyclotomic level), naive period comparisons would introduce uncontrolled $p$-power denominators:
+\begin{itemize}
+    \item The proof formalizes Bhatt--Scholze's equivalence~\cite{BhattScholze2023} between integral $\mathbb{Z}_\ell$-crystalline Galois lattices and prismatic $F$-crystals over perfect prisms / $A_{\mathrm{inf}}$-models (\code{BhattScholzeIntegral.lean}, \code{crystallineLattice\_prismaticFCrystal\_perfectPrism}, \code{PrismaticDieudonneHodge}), together with Fontaine's rings $B_{\mathrm{cris}} \subset B_{\mathrm{dR}}$, Bloch--Kato local subspaces, local Tate duality, and the local Euler characteristic formula (\code{LocalEulerCharK}).
+    \item \code{CrystallinePeriodBoundAllConstantGeForty} (\code{lem\_116027}) and \code{Conclusion41OfHyp} (\code{lem\_94874}) prove uniform period denominator and inertia eigenvalue bounds for all integer constants $C \ge 40$ (\code{ElementDenominator.Conclusion2 D C}).
+    \item Meanwhile, \code{ClosedOfAll.lean} (\code{boundAtTwoThree\_family\_of\_prints}) controls local factors at the wild primes $2$ and $3$ (\code{BoundAtTwoAndThreeForFamily}), supplying hypothesis \code{hN} in \code{EveryCharacterE.hypsE2}.
+\end{itemize}
+
+\subsection{Synthesis of the terminal contradiction (\code{plugWin} and \code{MainConclusion})}
+
+The proof closes in \code{EveryCharacter.lean} and \code{MainConclusion.lean} in five steps:
+\begin{enumerate}
+    \item \code{RowSrc} (Proposition~\ref{prop:rowsrc}) and \code{RecTExists} instantiate \code{OpenLiteratureStatements} (including dual local-global compatibility \code{caraianiLocalGlobalDual}~\cite{Caraiani2012}), while \code{TopMainZj} (Proposition~\ref{prop:vwin}) supplies \code{VWin}.
+    \item \code{EveryCharacterOfLiteratureOfVWin} (\code{lem\_00041}) feeds Pillars~A--D into \code{EveryCharacterE.everyE2} (\code{lem\_00255}), inhabiting \code{Hyps S0.NL DRS}.
+    \item Via \code{ShapeOf.shape\_of} and \code{ShapeWin.shapeWin} (using Green regular characters \code{GLq.Green} for generic irreducibility \code{link\_irr} and the combinatorial design theorem \code{topDesWin}), this inhabitant implies \code{TopG}.
+    \item In \code{plugWin}, \code{TopG} is evaluated at $\lambda = \frac{3}{2} > 1$ against $\psi \mapsto \code{supplyChi}\;\psi\;(\code{hV}\;\psi)$ from $\mathrm{VWinAt}(\psi, 401)$. By \code{zeroFreeAll\_of\_topG} and \code{level\_gm\_le\_on\_family\_scales}, every $\psi \in \mathcal{P}$ and small $\varepsilon > 0$ admit arbitrarily large windows $[Y, Y^{3/2}]$ on which
+    \[
+    \mathrm{Gm}_{\Lambda_\psi}(y) \;\le\; y^{\frac{1}{2} + \varepsilon} \qquad \forall y \in [Y,\, Y^{3/2}].
+    \]
+    \item Proposition~\ref{prop:landau-window} rules out all zeros of $L(s, \psi)$ in $\RePart(s) > \frac{1}{2} + \varepsilon$ for every $\varepsilon > 0$, proving \code{ZeroFreeAll}, and Proposition~\ref{prop:strip-deduction} concludes Theorems~\ref{thm:right-half-plane} and~\ref{thm:grh}.
+\end{enumerate}
+
+% ============================================================================
+\section{Logical Independence and Scope of Theorem~\ref{thm:cor-gk} (\code{CorGKOf})}
+\label{sec:corgk}
+% ============================================================================
+
+Although \code{Main.lean} imports \code{Supplements.Kernels.MainTheoremsAll}, which bundles \code{MainTheoremsCritical} together with \code{SmallClassNumbers.CorGKOf} (\code{lem\_00005}, cone of $170,284$ modules), \textbf{\code{CorGKOf} is logically independent of GRH}:
+\begin{itemize}
+    \item In \code{Main.lean}, \code{LFunction\_eq\_zero\_re := claimAll.2.1} and \code{riemannHypothesis := rhOfAll} depend solely on \code{Supplements.Kernels.MainTheorems} (\code{MainConclusion}, \code{CritLine}, \code{ClaimStrip}).
+    \item \code{CorGKOf.lean}, \code{ClassNumberThree.lean}, and \code{ConjStableShaFam.lean} prove a companion arithmetic theorem from Stages~1--2 (\code{RowSrc}, \code{DefiniteNHolds}, \code{TopMainZj}): $\Sha_U(\chi_\ell^{-e})$ is the cyclotomic Galois Selmer module over $\mathbb{Q}$ (\code{LocSel $\rho$ $\top$ (shaFam $\mathbb{Q}$ $\Omega$ $(2\ell)$)}) of classes unramified everywhere and locally trivial at places dividing $2\ell$. Its $\mathcal{O}_\ell$-length sum is bounded polynomially in $e$ via endoscopic / Ribet-style descent on the unitary group $\Un(3)$ over the class-number-one imaginary quadratic field $K_3^* = \mathbb{Q}(\sqrt{-3})$ (\code{classNumber\_three}, proved via Minkowski's bound and $\pi > 3$), combined with K.~Kato's Selmer finiteness theorem~\cite{Kato2004} for non-central critical twists of classical $\GL_2$ newforms (\code{KatoO} / \code{WeilSphericalRecords.katoTwoW\_of\_printsH}) and adjoint cohomological lifting (Theorem~\ref{thm:cor-gk}).
+\end{itemize}
+
+% ============================================================================
+\section{Formal Rosetta Stone and Referee Verification Protocol}
+\label{sec:dictionary-audit}
+% ============================================================================
+
+\subsection{Dictionary between classical mathematics and Lean~4 declarations}
+
+Table~\ref{tab:rosetta} maps the classical mathematical objects of this exposition directly to their formal declarations in \texttt{riemann-lean}.
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\textwidth}{>{\ttfamily\raggedright\arraybackslash}p{4.4cm} p{4.0cm} X}
+\toprule
+\normalfont\textbf{Lean 4 Identifier} & \textbf{Classical Mathematical Object} & \textbf{Exact Definition / Role in Proof} \\
+\midrule
+Statements.\hspace{0pt}DirichletLZerosOnLine & Full GRH statement (Thm.~\ref{thm:grh}) & $\forall N \ge 1,\; \chi \bmod N,\; 0 < \RePart(s) < 1,\; L(s,\chi)=0 \Rightarrow \RePart(s)=1/2$ (\code{Mathlib}). \\
+UpperTheory.\hspace{0pt}EveryCharacter & Right half-plane non-vanishing (Thm.~\ref{thm:right-half-plane}) & $\forall N \ge 1,\; \chi \bmod N,\; \RePart(s)>1/2,\; (\chi \neq 1 \vee s \neq 1) \Rightarrow L(s,\chi) \neq 0$. \\
+Formalism.HC.\hspace{0pt}PChar & Primitive character $\psi \in \mathcal{P}$ & Pair $(f_\psi, \psi)$ with $f_\psi \ge 1$ and $\psi.\mathrm{IsPrimitive}$. \\
+Formalism.HC.An.G / An.gChi & Smoothed von~Mangoldt sums $G(y), g_\chi(y)$ & Ces\`aro sums $\sum_{n \le y}\Lambda(n)\chi(n)(y/n-1)$ minus exact residues at $s=1$ (Eqs.~\ref{eq:Gy}--\ref{eq:gchi}). \\
+Formalism.HC.\hspace{0pt}Level.Gm & Cyclic packet function $\mathrm{Gm}_\Lambda(y)$ & $G(y) + (3o+1)^{-1}\sum_{\eta \in \langle\psi\rangle\setminus\{1\}} \RePart g_\eta(y)$ (Eq.~\ref{eq:Gm}). \\
+Deduction.\hspace{0pt}zeroFree\_\hspace{0pt}of\_\hspace{0pt}rpow\_\hspace{0pt}window & Windowed Landau oscillation criterion & $\mathrm{Gm}_\Lambda(y) \le C y^\theta$ on $[Y_k, Y_k^{1+\delta}]$ ($Y_k \to \infty$) $\Rightarrow L(s,\eta) \neq 0$ on $\RePart(s)>\theta$. \\
+Frame.lam / Frame.Shares & Frobenius coset weights & Weights $\frac{4}{3o+1}$ on $A_0$ and $\frac{3}{3o+1}$ on $A \setminus A_0$ (discrepancy $\le \delta$, Eq.~\ref{eq:shares-weights}). \\
+HostExW (3/2) (GChi $\psi$).req & Host families on $[Y, Y^{3/2}]$ & Artin realization $\theta \circ \mathrm{art}_H \sim \psi$ with error bound \code{EAtH} and volume bound \code{VVle}. \\
+UpperTheory.\hspace{0pt}GalStar.\hspace{0pt}Row0b recT & Galois representations $r_{\pi,\iota}$ (Prop.~\ref{prop:rowsrc}) & Attached to polarized regular algebraic cuspidal pairs (\code{RowSrc}, \code{lem\_00012}). \\
+GeoOne & Weight-$1$ geometric realization & Proved via holomorphic Lefschetz fixed-point formula (\code{lem\_01791}). \\
+BaseChange\hspace{0pt}IsobaricN & Isobaric base change on $\GL_n$ & Isobaric decomposition over CM fields (\code{DefiniteNHolds}, \code{lem\_00011}). \\
+UpperTheory.\hspace{0pt}Top.VWin & Automorphic window at $401$ (Prop.~\ref{prop:vwin}) & $\forall \psi \in \mathcal{P},\; \mathrm{VWinAt}(\psi, 401)$; feeds \code{supplyChi} (\code{TopMainZj}, \code{lem\_00010}). \\
+UpperTheory.\hspace{0pt}Top.TopG & Global smooth-design connectedness & Extracts a family in \code{FamP eps} satisfying \code{ChainTied} (\code{ShapeWin}, \code{DesWin}). \\
+GlobalTheory.\hspace{0pt}CovTop.CovolX & Covolume threshold $C_0$ (Pillar~A) & Derived from Moriwaki bigness and arithmetic Hilbert--Samuel (\code{lem\_01817}, \code{lem\_00535}). \\
+MinguezThetaGL / NeConeA & Type-II Howe \& archimedean cone (Pillar~B) & Theta correspondence on $\GL_n \times \GL_m$ and non-zero Weil--Fock integral (\code{lem\_00469}). \\
+OffK0Closed.\hspace{0pt}offDiag & Off-$K_0$ Fourier decay (Pillar~C) & Rank-$3$ off-diagonal decay on flag varieties (\code{lem\_07476}). \\
+BhattScholze\hspace{0pt}Integral / Conclusion2 & Prismatic $F$-crystals \& bounds (Pillar~D) & $\mathbb{Z}_\ell$-crystalline lattices and period bounds for $C \ge 40$ (\code{lem\_116027}). \\
+OpenLiterature\hspace{0pt}Statements & Internal modular interface (non-axiomatic) & \code{Prop} structure instantiated unconditionally by \code{RowSrc} and \code{recTExists} in \code{MainConclusion}. \\
+SmallClassNumbers.\hspace{0pt}Bound / ShaU & Bound on $\Sha_U(\chi_\ell^{-e})$ over $\mathbb{Q}$ (Thm.~\ref{thm:cor-gk}) & Cyclotomic cohomology trivialized at $2\ell$, bounded via $\Un(3)/\mathbb{Q}(\sqrt{-3})$ and \code{KatoO} (\code{lem\_00005}). \\
+\bottomrule
+\end{tabularx}
+\caption{Rosetta Stone between classical mathematical objects and Lean~4 declarations in \texttt{riemann-lean}.}
+\label{tab:rosetta}
+\end{table}
+
+\subsection{Three-point formal audit protocol for journal acceptance}
+
+In Lean~4, a compiled formal proof can fail to establish its claimed mathematical theorem only through three exhaustively enumerable mechanisms:
+
+\begin{enumerate}
+    \item \textbf{Target definition alteration (\emph{Statement Hacking}).} Full inspection of \code{Main.lean} (13 lines), \code{Statements.lean} (21 lines), \code{lakefile.toml}, and \code{lake-manifest.json} confirms that the repository pins official \texttt{leanprover-community/mathlib4} (commit \code{0df444a3...}, toolchain \code{leanprover/lean4:v4.33.1}) and uses \code{riemannZeta} and \code{DirichletCharacter.LFunction} unmodified, with standard non-vacuous quantifiers ($N \ge 1$, $\chi \bmod N$, $0 < \RePart(s) < 1$).
+    \item \textbf{Hidden axioms or compiler/metaprogramming bypasses.} Beyond \code{axiom}, \code{sorry}, and \code{admit}, Lean~4's kernel can be bypassed via \code{native\_decide} (\code{Lean.ofReduceBool} / \code{Lean.trustCompiler}), runtime replacement attributes (\code{@[implemented\_by]}, \code{@[csimp]}, \code{@[extern]}, \code{unsafe}), or metaprogrammed axiom injection (\code{Lean.addDecl}). An exhaustive static scan across all $175,187$ \code{.lean} files finds:
+    \begin{itemize}
+        \item \textbf{$0$ occurrences} of \code{axiom}, \code{sorry}, \code{admit}, \code{sorryAx}, \code{axiomVal};
+        \item \textbf{$0$ occurrences} of \code{native\_decide}, \code{ofReduceBool}, \code{trustCompiler}, \code{implemented\_by}, \code{csimp}, \code{extern}, \code{unsafe};
+        \item \textbf{$2$ occurrences} of \code{addDecl}, both inside \code{CutCptCopy.lean}, which solely clone existing \code{.defnDecl} and \code{.thmDecl} declarations while submitting their full proof terms to the kernel typechecker.
+    \end{itemize}
+    Furthermore, internal structures with suggestive names (\code{OpenLiteratureStatements}, \code{OpenImageCondition}, \code{GlobalTheory.Published.*}) are not axioms: all of their fields are proved and instantiated unconditionally inside the repository (see lines~158--292 of \code{EveryCharacterOfLiteratureOfVWin.lean} and \code{MainConclusion.lean}).
+    \item \textbf{Independent kernel replay.} Because the source repository does not distribute precompiled \code{.olean} binaries, complete referee certification pairs human review of the $30$-gateway mathematical blueprint above with a clean-room run of \code{lake build Main} on Lean~\code{v4.33.1} (cross-checked with an external checker such as \texttt{lean4checker}), verifying that
+    \[
+    \code{\#print axioms Main.LFunction\_eq\_zero\_re}
+    \]
+    outputs exclusively Lean's three standard classical axioms: \code{propext}, \code{Classical.choice}, and \code{Quot.sound}.
+\end{enumerate}
+
+% ============================================================================
+\begin{thebibliography}{99}
+\small
+
+\bibitem{AlpogeClaude2026}
+L.~Alp\"oge and Claude,
+\emph{\texttt{riemann-lean}: A Formalization of the Generalized Riemann Hypothesis in Lean~4},
+Formal Lean~4 source repository ($175,187$ \texttt{.lean} files, toolchain \texttt{lean4:v4.33.1}), November 2026.
+
+\bibitem{Berger2002}
+L.~Berger,
+\emph{Repr\'esentations $p$-adiques et \'equations diff\'erentielles},
+Invent.\ Math.\ \textbf{148} (2002), no.~2, 219--284.
+
+\bibitem{BernsteinZelevinsky1977}
+I.~N.~Bernstein and A.~V.~Zelevinsky,
+\emph{Induced representations of reductive $\mathfrak{p}$-adic groups. I},
+Ann.\ Sci.\ \'Ec.\ Norm.\ Sup\'er.\ (4) \textbf{10} (1977), no.~4, 441--472.
+
+\bibitem{BhattScholze2023}
+B.~Bhatt and P.~Scholze,
+\emph{Prismatic $F$-crystals and crystalline Galois representations},
+Camb.\ J.\ Math.\ \textbf{11} (2023), no.~2, 507--562.
+
+\bibitem{Caraiani2012}
+A.~Caraiani,
+\emph{Local-global compatibility and the action of monodromy on nearby cycles},
+Duke Math.\ J.\ \textbf{161} (2012), no.~12, 2311--2413.
+
+\bibitem{Clozel1990}
+L.~Clozel,
+\emph{Motifs et formes automorphes: applications du principe de fonctorialit\'e},
+in \emph{Automorphic forms, Shimura varieties, and $L$-functions}, Vol.~I, Perspect.\ Math.\ \textbf{10}, Academic Press, 1990, 77--159.
+
+\bibitem{Howe1979}
+R.~Howe,
+\emph{$\theta$-series and invariant theory},
+in \emph{Automorphic forms, representations and $L$-functions}, Proc.\ Sympos.\ Pure Math.\ \textbf{33}, Part~1, Amer.\ Math.\ Soc., 1979, 275--285.
+
+\bibitem{IwaniecKowalski2004}
+H.~Iwaniec and E.~Kowalski,
+\emph{Analytic Number Theory},
+Amer.\ Math.\ Soc.\ Colloquium Publications, vol.~53, Providence, RI, 2004.
+
+\bibitem{Kato2004}
+K.~Kato,
+\emph{$p$-adic Hodge theory and values of zeta functions of modular forms},
+Ast\'erisque \textbf{295} (2004), 117--290.
+
+\bibitem{KudlaRallis1994}
+S.~S.~Kudla and S.~Rallis,
+\emph{A regularized Siegel--Weil formula: the first term identity},
+Ann.\ of Math.\ (2) \textbf{140} (1994), no.~1, 1--80.
+
+\bibitem{Mathlib2020}
+The mathlib Community,
+\emph{The Lean mathematical library},
+in \emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)}, 367--381.
+
+\bibitem{Minguez2008}
+A.~M\'inguez,
+\emph{Correspondance de Howe explicite: paires duales de type~II},
+Ann.\ Sci.\ \'Ec.\ Norm.\ Sup\'er.\ (4) \textbf{41} (2008), no.~5, 717--741.
+
+\bibitem{Moriwaki2000}
+A.~Moriwaki,
+\emph{Arithmetic height functions over finitely generated fields},
+Invent.\ Math.\ \textbf{140} (2000), no.~1, 101--142.
+
+\bibitem{TothInterpretMath2026}
+T.~Toth,
+\emph{\texttt{interpretMath} (v8.6): Zero-leakage neuro-symbolic decompilation and Shapley cone flow for massive Lean~4 proof graphs},
+\url{https://github.com/ThibaultTOTH/interpretMath}, 2026.
+
+\end{thebibliography}
+
+\end{document}

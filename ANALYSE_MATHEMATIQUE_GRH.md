@@ -3,6 +3,7 @@
 **Exposé mathématique, dictionnaire de correspondance formelle et protocole de relecture pour revue de mathématiques**
 
 - **Version PDF typographiée (format revue, LaTeX/TikZ) :** [`paper/analyse_mathematique_preuve_grh.pdf`](paper/analyse_mathematique_preuve_grh.pdf) ([source `.tex`](paper/analyse_mathematique_preuve_grh.tex))
+- **English Edition:** [`MATHEMATICAL_EXPOSITION_GRH.md`](MATHEMATICAL_EXPOSITION_GRH.md) | [`paper/mathematical_exposition_grh_en.pdf`](paper/mathematical_exposition_grh_en.pdf)
 - **Classification MSC 2020 :** `11M26` (principale) ; `11M06`, `11F27`, `11F80`, `14G40`, `14F30`, `68V15`.
 
 ---
@@ -28,11 +29,13 @@ En mathématiques, une démonstration remplit deux fonctions distinctes : *certi
 2. de l'architecture globale reliant les différentes théories mobilisées ;
 3. de l'identification précise de l'inégalité qui interdit l'existence d'un zéro hors de $\operatorname{Re}(s) = 1/2$.
 
+**Note méthodologique et transparence sur l'assistance IA :** L'extraction du graphe de dépendances, le partitionnement de Louvain, le calcul des dominateurs de Lengauer–Tarjan et le score d'articulation de Shapley $D+F$ sont produits de manière purement algorithmique et déterministe par [`interpretMath`](ARTICLE.md). La rédaction mathématique du présent exposé a été assistée par grand modèle de langage à partir de ces 30 théorèmes d'articulation ; chaque énoncé, formule analytique et attribution à la littérature a été vérifié directement contre les définitions correspondantes dans les fichiers sources Lean 4 de `riemann-lean`.
+
 ### 1.2 Énoncés des théorèmes principaux
 
 Tous les énoncés finaux de `Main.lean` et `Statements.lean` portent directement sur les définitions officielles de `Mathlib` (`riemannZeta`, `DirichletCharacter`, `DirichletCharacter.LFunction`).
 
-> **Théorème 1.1 (Non-annulation dans le demi-plan $\operatorname{Re}(s) > 1/2$, `Main.LFunction_ne_zero_of_half_lt_re`).**  
+> **Théorème 1.1 (Non-annulation sur $\operatorname{Re}(s) > 1/2$, `Main.LFunction_ne_zero_of_half_lt_re`).**  
 > *Soient $N \ge 1$ un entier naturel, $\chi : (\mathbb{Z}/N\mathbb{Z})^\times \to \mathbb{C}^\times$ un caractère de Dirichlet modulo $N$ (primitif ou non) et $s \in \mathbb{C}$. Si $\operatorname{Re}(s) > \frac{1}{2}$ et si $(\chi, s) \neq (\mathbf{1}_N, 1)$, alors $L(s, \chi) \neq 0$.*
 
 > **Théorème 1.2 (Hypothèse de Riemann Généralisée pour les caractères de Dirichlet, `Main.LFunction_eq_zero_re`).**  
@@ -43,10 +46,10 @@ Tous les énoncés finaux de `Main.lean` et `Statements.lean` portent directemen
 
 L'analyse du graphe révèle en outre un théorème arithmétique compagnon, importé en parallèle dans `Supplements.Kernels.MainTheoremsAll` (démontré à partir du même moteur galoisien et automorphe mais logiquement indépendant de la preuve de GRH) :
 
-> **Théorème 1.4 (Borne polynomiale sur les groupes de Tate–Shafarevich unitaires tordus, `SmallClassNumbers.CorGKOf`).**  
-> *Il existe des constantes entières absolues $C, A \in \mathbb{N}$ telles que, pour tout entier pair $e \ge 2$, tout choix d'anneaux de coefficients $\ell$-adiques $\mathcal{O}_\ell$ d'indice résiduel $f_\ell = [\mathcal{O}_\ell/\varpi_\ell : \mathbb{F}_\ell]$ et tout ensemble fini $L_s$ de nombres premiers $\ell \ge 5$ vérifiant $\ell - 1 \nmid 2e$, le groupe de Bloch–Kato / Tate–Shafarevich unitaire $\mathrm{Sha}_U(\chi_\ell^{-e})$ associé à la torsion cyclotomique $\chi_\ell^{-e}$ sur $K_3^* = \mathbb{Q}(\sqrt{-3})$ est de longueur finie sur $\mathcal{O}_\ell$ et satisfait*
+> **Théorème 1.4 (Borne polynomiale sur la cohomologie de Selmer cyclotomique, `SmallClassNumbers.CorGKOf`).**  
+> *Il existe des constantes entières absolues $C, A \in \mathbb{N}$ telles que, pour tout entier pair $e \ge 2$, toute famille d'anneaux de coefficients $\mathcal{O}_\ell$ finiment engendrés sur $\mathbb{Z}_\ell$ de longueur de ramification $e_\ell := \mathrm{length}_{\mathcal{O}_\ell}(\mathcal{O}_\ell / \ell\mathcal{O}_\ell)$ (`eO`) et tout ensemble fini $L_s$ de nombres premiers $\ell \ge 5$ tels que $(\ell - 1) \nmid 2e$, le sous-module de Selmer cyclotomique localement trivialisé $\mathrm{Sha}_U(\chi_\ell^{-e}) \subset H^1(\mathrm{Gal}(\overline{\mathbb{Q}}/\mathbb{Q}), (\mathcal{O}_\ell \otimes_{\mathbb{Z}_\ell} \mathbb{Q}_\ell/\mathbb{Z}_\ell)(\chi_\ell^{-e}))$ (classes non ramifiées partout et localement nulles sur les groupes de décomposition aux places divisant $2\ell$) est de longueur finie sur $\mathcal{O}_\ell$ et vérifie*
 >
-> $$\sum_{\ell \in L_s} \frac{\log \ell}{f_\ell}\, \mathrm{length}_{\mathcal{O}_\ell}\!\big(\mathrm{Sha}_U(\chi_\ell^{-e})\big) \;\le\; C\,(e + 1)^A.$$
+> $$\sum_{\ell \in L_s} \frac{\log \ell}{e_\ell}\, \mathrm{length}_{\mathcal{O}_\ell}\!\big(\mathrm{Sha}_U(\chi_\ell^{-e})\big) \;\le\; C\,(e + 1)^A.$$
 
 ---
 

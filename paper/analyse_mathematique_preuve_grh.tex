@@ -9,6 +9,7 @@
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{tabularx}
+\usepackage{graphicx}
 \usepackage{xcolor}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning}
@@ -24,7 +25,6 @@
 
 \theoremstyle{definition}
 \newtheorem{definition}[theorem]{D\'efinition}
-\newtheorem{hypothesis}[theorem]{Paquet d'hypoth\`eses}
 
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remarque}
@@ -58,10 +58,10 @@
 \noindent
 La formalisation en Lean~4 de l'Hypoth\`ese de Riemann G\'en\'eralis\'ee (\texttt{riemann-lean}, L.~Alp\"oge et Claude, novembre 2026) totalise $175\,187$ fichiers et $17{,}37$ millions de lignes de code formel ($174\,764$ modules internes dans le c\^one de d\'ependance du th\'eor\`eme principal). Si un assistant de preuve garantit la validit\'e locale de chaque inf\'erence logique, une telle volum\'etrie fait obstacle \`a l'\'evaluation math\'ematique traditionnelle par les pairs~: les concepts classiques y sont fragment\'es sous des milliers d'interfaces internes opaques. En exploitant la d\'ecomposition par modularit\'e de Louvain ($K^* = 10$, $Q = 0{,}79154$) et le flux fractionnaire de c\^one de Shapley ($D+F$) produits par le d\'ecompilateur \texttt{interpretMath}, nous isolons les $30$ th\'eor\`emes d'articulation qui gouvernent l'int\'egralit\'e du graphe d\'eductif et nous traduisons la preuve dans le langage standard de la th\'eorie analytique des nombres et de la g\'eom\'etrie arithm\'etique.
 
-Nous explicitons en particulier le point exact o\`u s'op\`ere l'exclusion des z\'eros hors de la droite critique~: la preuve repose sur un crit\`ere d'oscillation de type Landau appliqu\'e \`a une combinaison lin\'eaire pond\'er\'ee $\mathrm{Gm}_\Lambda(y)$ de sommes de Chebyshev--von~Mangoldt liss\'ees au sens de Ces\`aro sur le sous-groupe cyclique $\Lambda = \langle \psi \rangle$ d'un caract\`ere de Dirichlet primitif $\psi$ d'ordre $o$, avec poids $(3o+1)^{-1}$. Il suffit, pour interdire tout z\'ero de $L(s,\psi)$ dans $\RePart(s) > 1/2$, d'\'etablir la majoration unilat\'erale $\mathrm{Gm}_\Lambda(y) \le y^{1/2+\varepsilon}$ sur une suite de fen\^etres multiplicatives $[Y, Y^{3/2}]$ ($Y \to \infty$). Cette majoration est obtenue en r\'ealisant $\psi$ par r\'eciprocit\'e d'Artin globale sur une famille de vari\'et\'es arithm\'etiques « h\^otes », construite via une fen\^etre automorphe au seuil $C_t = 401$ et contr\^ol\'ee simultan\'ement par quatre moteurs~: la positivit\'e de covolume d'Arakelov--Moriwaki, la correspondance th\^eta de Siegel--Weil et la non-annulation sur un c\^one archim\'edien, la d\'ecroissance de Fourier hors diagonale en rang~$3$, et des bornes de p\'eriodes cristallines $p$-adiques enti\`eres au sens de Bhatt--Scholze et Fontaine ($C \ge 40$). Nous fournissons enfin un dictionnaire complet entre les notations classiques et les d\'eclarations Lean~4, ainsi qu'un protocole de v\'erification formelle destin\'e aux comit\'es de r\'edaction.
+Nous explicitons en particulier le point exact o\`u s'op\`ere l'exclusion des z\'eros hors de la droite critique~: la preuve repose sur un crit\`ere d'oscillation de type Landau appliqu\'e \`a une combinaison lin\'eaire pond\'er\'ee $\mathrm{Gm}_\Lambda(y)$ de sommes de Chebyshev--von~Mangoldt liss\'ees au sens de Ces\`aro sur le sous-groupe cyclique $\Lambda = \langle \psi \rangle$ d'un caract\`ere de Dirichlet primitif $\psi$ d'ordre $o$, avec poids $(3o+1)^{-1}$. Il suffit, pour interdire tout z\'ero de $L(s,\psi)$ dans $\RePart(s) > 1/2$, d'\'etablir la majoration unilat\'erale $\mathrm{Gm}_\Lambda(y) \le y^{1/2+\varepsilon}$ sur une suite de fen\^etres multiplicatives $[Y, Y^{3/2}]$ ($Y \to \infty$). Cette majoration est obtenue en r\'ealisant $\psi$ par r\'eciprocit\'e d'Artin globale sur une famille de vari\'et\'es arithm\'etiques «~h\^otes~», construite via une fen\^etre automorphe au seuil $C_t = 401$ et contr\^ol\'ee simultan\'ement par quatre moteurs~: la positivit\'e de covolume d'Arakelov--Moriwaki, la correspondance th\^eta de Siegel--Weil et la non-annulation sur un c\^one archim\'edien, la d\'ecroissance de Fourier hors diagonale en rang~$3$, et des bornes de p\'eriodes cristallines $p$-adiques enti\`eres via les $F$-cristaux prismatiques de Bhatt--Scholze et les anneaux de Fontaine ($C \ge 40$). Nous fournissons enfin un dictionnaire complet entre les notations classiques et les d\'eclarations Lean~4, ainsi qu'un protocole de v\'erification formelle destin\'e aux comit\'es de r\'edaction.
 
 \medskip
-\noindent\textbf{Classification MSC 2020 :} 11M26 (principale)~; 11M06, 11F27, 11F80, 14G40, 14F30, 68V15.
+\noindent\textbf{Classification MSC 2020~:} 11M26 (principale)~; 11M06, 11F27, 11F80, 14G40, 14F30, 68V15.
 
 \smallskip
 \noindent\textbf{Mots-cl\'es~:} Hypoth\`ese de Riemann g\'en\'eralis\'ee, fonctions $L$ de Dirichlet, crit\`ere d'oscillation de Landau sur fen\^etres, correspondance de Siegel--Weil, g\'eom\'etrie d'Arakelov, th\'eorie de Hodge $p$-adique enti\`ere, v\'erification formelle Lean~4.
@@ -70,7 +70,7 @@ Nous explicitons en particulier le point exact o\`u s'op\`ere l'exclusion des z\
 \medskip
 \begin{quote}
 \small
-\textbf{Abstract (English).} \textit{We present a self-contained mathematical exposition and referee guide for the $17.37$-million-line Lean~4 formalization \texttt{riemann-lean} of the Generalized Riemann Hypothesis. Using the $30$ structural articulation theorems ($1$ apex, $18$ Shapley cone-flow hubs, and $11$ community dominators across $K^*=10$ modules of modularity $Q=0.79154$) extracted by \texttt{interpretMath}, we reconstruct the classical mathematical argument underlying the formal proof. Zero-freeness of $L(s,\psi)$ in $\RePart(s) > 1/2$ for a primitive Dirichlet character $\psi$ of order $o$ is reduced, via a windowed Landau oscillation theorem at exponent $\lambda = 3/2$, to proving $\mathrm{Gm}_\Lambda(y) \le y^{1/2+\varepsilon}$ on arbitrarily large multiplicative intervals $[Y, Y^{3/2}]$ for a positive-weight combination $\mathrm{Gm}_\Lambda(y) = G(y) + (3o+1)^{-1}\sum_{\chi \in \langle\psi\rangle\setminus\{1\}} \RePart g_\chi(y)$ of Ces\`aro-smoothed von~Mangoldt sums. This upper bound is achieved by embedding $\langle\psi\rangle$ via Artin reciprocity into families of arithmetic varieties supplied by an automorphic window ($\mathrm{VWin}$ at threshold $401$, built from weight-one holomorphic Lefschetz Galois representations and isobaric base change), whose Frobenius traces are controlled by coupling Moriwaki--Arakelov covolume positivity, Siegel--Weil theta matching and archimedean cone non-vanishing, rank-$3$ off-$K_0$ Fourier decay, and Bhatt--Scholze/Fontaine crystalline period denominator bounds ($C \ge 40$).}
+\textbf{Abstract (English).} \textit{We present a self-contained mathematical exposition and referee guide for the $17.37$-million-line Lean~4 formalization \texttt{riemann-lean} of the Generalized Riemann Hypothesis (a complete standalone English edition is available in \texttt{mathematical\_exposition\_grh\_en.pdf}). Using the $30$ structural articulation theorems ($1$ apex, $18$ Shapley cone-flow hubs, and $11$ community dominators across $K^*=10$ modules of modularity $Q=0.79154$) extracted deterministically by \texttt{interpretMath}, we reconstruct the classical mathematical argument underlying the formal proof.}
 \end{quote}
 
 \bigskip
@@ -87,7 +87,7 @@ Nous explicitons en particulier le point exact o\`u s'op\`ere l'exclusion des z\
 
 \subsection{Le probl\`eme de l'intelligibilit\'e math\'ematique des preuves formelles massives}
 
-En math\'ematiques, une d\'emonstration remplit traditionnellement deux fonctions distinctes~: \emph{certifier} la v\'erit\'e d'un \'enonc\'e et \emph{expliquer} la raison structurelle pour laquelle cet \'enonc\'e est vrai. Lorsqu'un corpus formel atteint l'\'echelle de \texttt{riemann-lean} ($175\,187$ fichiers Lean~4 pour $17{,}37$ millions de lignes), ces deux fonctions se dissocient. D'un c\^ot\'e, le crit\`ere de de~Bruijn assure que la correction logique locale se r\'eduit \`a la confiance dans un noyau v\'erificateur minimaliste et \`a l'inspection directe des d\'efinitions figurant dans l'\'enonc\'e final. De l'autre, aucun comité de r\'edaction ne peut accepter un th\'eor\`eme majeur comme une « bo\^ite noire syntaxique » sans disposer~:
+En math\'ematiques, une d\'emonstration remplit traditionnellement deux fonctions distinctes~: \emph{certifier} la v\'erit\'e d'un \'enonc\'e et \emph{expliquer} la raison structurelle pour laquelle cet \'enonc\'e est vrai. Lorsqu'un corpus formel atteint l'\'echelle de \texttt{riemann-lean} ($175\,187$ fichiers Lean~4 pour $17{,}37$ millions de lignes), ces deux fonctions se dissocient. D'un c\^ot\'e, le crit\`ere de de~Bruijn assure que la correction logique locale se r\'eduit \`a la confiance dans un noyau v\'erificateur minimaliste et \`a l'inspection directe des d\'efinitions figurant dans l'\'enonc\'e final. De l'autre, aucun comit\'e de r\'edaction ne peut accepter un th\'eor\`eme majeur comme une «~bo\^ite noire syntaxique~» sans disposer~:
 \begin{enumerate}
     \item d'une traduction explicite des objets internes dans la terminologie math\'ematique standard~;
     \item de l'architecture globale reliant les diff\'erentes th\'eories mobilis\'ees~;
@@ -96,19 +96,22 @@ En math\'ematiques, une d\'emonstration remplit traditionnellement deux fonction
 
 L'analyse topologique du graphe de d\'ependances exact de \texttt{riemann-lean} ($N = 174\,764$ modules internes atteignables depuis \code{Main}, profondeur maximale $43$) montre que ce corpus n'est nullement un enchev\^etrement amorphe~: la maximisation non supervis\'ee de la modularit\'e de Newman--Girvan fait appara\^itre une partition naturelle en $K^* = 10$ grandes communaut\'es th\'ematiques de modularit\'e $Q = 0{,}79154$, reli\'ees au sommet par exactement $18$ th\'eor\`emes d'assemblage isol\'es par le flux fractionnaire de c\^one de Shapley. Ces $30$ sommets structurants suffisent \`a reconstituer rigoureusement toute la cha\^ine d\'eductive.
 
+\smallskip
+\noindent\textbf{Note m\'ethodologique et transparence sur l'assistance IA.} L'extraction du graphe de d\'ependances, le partitionnement de Louvain, le calcul des dominateurs de Lengauer--Tarjan et le score d'articulation de Shapley $D+F$ sont produits de mani\`ere purement algorithmique et d\'eterministe par le pipeline \texttt{interpretMath}~\cite{TothInterpretMath2026}. La r\'edaction math\'ematique et la mise en forme du pr\'esent expos\'e ont \'et\'e assist\'ees par grand mod\`ele de langage \`a partir de ces $30$ th\'eor\`emes d'articulation~; chaque signature, formule analytique et attribution \`a la litt\'erature cit\'ee dans ce texte a \'et\'e v\'erifi\'ee directement contre les d\'efinitions correspondantes dans les fichiers sources Lean~4 de \texttt{riemann-lean}.
+
 \subsection{\'Enonc\'es des th\'eor\`emes principaux}
 
-Tous les \'enonc\'es finaux de \code{Main.lean} et \code{Statements.lean} portent directement sur les objets standards de la biblioth\`eque communautaire \texttt{Mathlib} (\code{riemannZeta}, \code{DirichletCharacter}, \code{DirichletCharacter.LFunction}), sans red\'efinition interm\'ediaire.
+Tous les \'enonc\'es finaux de \code{Main.lean} et \code{Statements.lean} portent directement sur les objets standards de la biblioth\`eque communautaire \texttt{Mathlib}~\cite{Mathlib2020} (\code{riemannZeta}, \code{DirichletCharacter}, \code{DirichletCharacter.LFunction}), sans red\'efinition interm\'ediaire.
 
-\begin{theorem}[Non-annulation dans le demi-plan $\RePart(s) > 1/2$, \code{LFunction\_ne\_zero\_of\_half\_lt\_re}]
+\begin{theorem}[Non-annulation sur $\RePart(s) > 1/2$, \code{Main.LFunction\_\hspace{0pt}ne\_\hspace{0pt}zero\_\hspace{0pt}of\_\hspace{0pt}half\_\hspace{0pt}lt\_\hspace{0pt}re}]
 \label{thm:right-half-plane}
-Soient $N \ge 1$ un entier naturel, $\chi~: (\mathbb{Z}/N\mathbb{Z})^\times \to \mathbb{C}^\times$ un caract\`ere de Dirichlet modulo $N$ (primitif ou non) et $s \in \mathbb{C}$. Si $\RePart(s) > \frac{1}{2}$ et si $(\chi, s) \neq (\mathbf{1}_N, 1)$, alors
+Soient $N \ge 1$ un entier naturel, $\chi : (\mathbb{Z}/N\mathbb{Z})^\times \to \mathbb{C}^\times$ un caract\`ere de Dirichlet modulo $N$ (primitif ou non) et $s \in \mathbb{C}$. Si $\RePart(s) > \frac{1}{2}$ et si $(\chi, s) \neq (\mathbf{1}_N, 1)$, alors
 \[
 L(s, \chi) \neq 0.
 \]
 \end{theorem}
 
-\begin{theorem}[Hypoth\`ese de Riemann G\'en\'eralis\'ee pour les caract\`eres de Dirichlet, \code{Main.LFunction\_eq\_zero\_re}]
+\begin{theorem}[Hypoth\`ese de Riemann G\'en\'eralis\'ee, \code{Main.LFunction\_\hspace{0pt}eq\_\hspace{0pt}zero\_\hspace{0pt}re}]
 \label{thm:grh}
 Soient $N \ge 1$ un entier naturel, $\chi$ un caract\`ere de Dirichlet modulo $N$ et $s \in \mathbb{C}$ appartenant \`a la bande critique $0 < \RePart(s) < 1$. Si $L(s, \chi) = 0$, alors
 \[
@@ -123,55 +126,61 @@ Pour tout $s \in \mathbb{C}$ tel que $\zeta(s) = 0$, si $s \notin \{-2, -4, -6, 
 
 L'exploration du graphe de d\'ependances r\'ev\`ele en outre un second th\'eor\`eme arithm\'etique inconditionnel, import\'e en parall\`ele dans le module chapeau \code{Supplements.Kernels.MainTheoremsAll} (\`a partir du m\^eme moteur galoisien et automorphe, mais sans intervenir dans la preuve du Th\'eor\`eme~\ref{thm:grh})~:
 
-\begin{theorem}[Borne polynomiale sur les groupes de Tate--Shafarevich unitaires tordus, \code{SmallClassNumbers.CorGKOf}]
+\begin{theorem}[Borne polynomiale sur la cohomologie de Selmer cyclotomique, \code{SmallClassNumbers.CorGKOf}]
 \label{thm:cor-gk}
-Il existe des constantes enti\`eres absolues $C, A \in \mathbb{N}$ telles que, pour tout entier pair $e \ge 2$, tout choix d'anneaux de coefficients $\ell$-adiques $\mathcal{O}_\ell$ d'indice r\'esiduel $f_\ell = [\mathcal{O}_\ell/\varpi_\ell~: \mathbb{F}_\ell]$ et tout ensemble fini $L_s$ de nombres premiers $\ell \ge 5$ v\'erifiant $\ell - 1 \nmid 2e$, le groupe de Bloch--Kato / Tate--Shafarevich unitaire $\Sha_U(\chi_\ell^{-e})$ associ\'e \`a la torsion cyclotomique $\chi_\ell^{-e}$ sur $K_3^* = \mathbb{Q}(\sqrt{-3})$ est de longueur finie sur $\mathcal{O}_\ell$ et satisfait
+Il existe des constantes enti\`eres absolues $C, A \in \mathbb{N}$ telles que, pour tout entier pair $e \ge 2$, toute famille d'anneaux de coefficients $\mathcal{O}_\ell$ finiment engendr\'es sur $\mathbb{Z}_\ell$ de longueur de ramification $e_\ell := \len_{\mathcal{O}_\ell}(\mathcal{O}_\ell / \ell\mathcal{O}_\ell)$ (\code{eO}) et tout ensemble fini $L_s$ de nombres premiers $\ell \ge 5$ tels que $\ell - 1$ ne divise pas $2e$ (c'est-\`a-dire $(\ell - 1) \nmid 2e$), le sous-module de Selmer cyclotomique localement trivialis\'e
 \[
-\sum_{\ell \in L_s} \frac{\log \ell}{f_\ell}\, \len_{\mathcal{O}_\ell}\!\big(\Sha_U(\chi_\ell^{-e})\big) \;\le\; C\,(e + 1)^A.
+\Sha_U(\chi_\ell^{-e}) \;\subset\; H^1\!\Big(\Gal(\overline{\mathbb{Q}}/\mathbb{Q}),\, \big(\mathcal{O}_\ell \otimes_{\mathbb{Z}_\ell} (\mathbb{Q}_\ell/\mathbb{Z}_\ell)\big)(\chi_\ell^{-e})\Big)
+\]
+(constitu\'e des classes non ramifi\'ees hors de $2\ell$ et localement nulles sur les groupes de d\'ecomposition aux places divisant $2\ell$) est de longueur finie sur $\mathcal{O}_\ell$ et v\'erifie
+\[
+\sum_{\ell \in L_s} \frac{\log \ell}{e_\ell}\, \len_{\mathcal{O}_\ell}\!\big(\Sha_U(\chi_\ell^{-e})\big) \;\le\; C\,(e + 1)^A.
 \]
 \end{theorem}
 
 \subsection{Vue d'ensemble de la strat\'egie de preuve}
 
-Pourquoi les m\'ethodes analytiques classiques se heurtent-elles \`a une barri\`ere d\`es que l'on cherche \`a franchir $\RePart(s) = 1$ jusqu'\`a $\RePart(s) = 1/2$ ? Dans l'argument classique de Hadamard et de la Vall\'ee~Poussin, l'in\'egalit\'e trigonom\'etrique $3 + 4\cos\theta + \cos(2\theta) \ge 0$ interdit un z\'ero sur la droite $\RePart(s) = 1$ en exploitant le p\^ole simple de $\zeta(s)$ en $s=1$, mais l'influence de ce p\^ole s'estompe d\`es que l'on s'\'eloigne dans la bande critique. \`A l'inverse, l'analogue de Weil pour les courbes et vari\'et\'es sur un corps fini $\mathbb{F}_q$ d\'eduit l'alignement des z\'eros sur $\RePart(s) = 1/2$ de deux ingr\'edients g\'eom\'etriques~: l'\emph{interpr\'etation cohomologique des traces de Frobenius} (formule de Lefschetz) et la \emph{positivit\'e d'une forme d'intersection} (th\'eor\`eme de l'indice de Hodge / positivit\'e de Castelnuovo--Severi).
+Pourquoi les m\'ethodes analytiques classiques se heurtent-elles \`a une barri\`ere d\`es que l'on cherche \`a franchir $\RePart(s) = 1$ jusqu'\`a $\RePart(s) = 1/2$~? Dans l'argument classique de Hadamard et de la Vall\'ee~Poussin, l'in\'egalit\'e trigonom\'etrique $3 + 4\cos\theta + \cos(2\theta) \ge 0$ interdit un z\'ero sur la droite $\RePart(s) = 1$ en exploitant le p\^ole simple de $\zeta(s)$ en $s=1$, mais l'influence de ce p\^ole s'estompe d\`es que l'on s'\'eloigne dans la bande critique. \`A l'inverse, l'analogue de Weil pour les courbes et vari\'et\'es sur un corps fini $\mathbb{F}_q$ d\'eduit l'alignement des z\'eros sur $\RePart(s) = 1/2$ de deux ingr\'edients g\'eom\'etriques~: l'\emph{interpr\'etation cohomologique des traces de Frobenius} (formule de Lefschetz) et la \emph{positivit\'e d'une forme d'intersection} (th\'eor\`eme de l'indice de Hodge / positivit\'e de Castelnuovo--Severi).
 
-La strat\'egie mise en \oe uvre dans \texttt{riemann-lean} consiste \`a jeter un pont indirect entre ces deux mondes sans postuler de « g\'eom\'etrie sur $\mathbb{F}_1$ ». Elle repose sur quatre id\'ees ma\^itresses~:
+La strat\'egie mise en \oe uvre dans \texttt{riemann-lean} consiste \`a jeter un pont indirect entre ces deux mondes sans postuler de «~g\'eom\'etrie sur $\mathbb{F}_1$~». Elle repose sur quatre id\'ees ma\^itresses~:
 
 \begin{enumerate}
-    \item \textbf{Crit\`ere unilat\'eral de Landau sur fen\^etres multiplicatives $[Y, Y^{3/2}]$.} Pour un caract\`ere primitif $\psi$ d'ordre $o$, on forme une somme de Chebyshev liss\'ee au sens de Ces\`aro et pond\'er\'ee sur le groupe cyclique $\Lambda = \langle \psi \rangle$ :
+    \item \textbf{Crit\`ere unilat\'eral de Landau sur fen\^etres multiplicatives $[Y, Y^{3/2}]$.} Pour un caract\`ere primitif $\psi$ d'ordre $o$, on forme une somme de Chebyshev liss\'ee au sens de Ces\`aro et pond\'er\'ee sur le groupe cyclique $\Lambda = \langle \psi \rangle$~:
     \[
     \mathrm{Gm}_\Lambda(y) \;=\; G(y) + \frac{1}{3o + 1}\sum_{\chi \in \langle \psi \rangle \setminus \{1\}} \RePart\big(g_\chi(y)\big),
     \]
-    dont les termes principaux polaires en $s=1$ ont \'et\'e exactement retranch\'es. Un th\'eor\`eme d'oscillation de type Landau--Tur\'an (\code{zeroFree\_of\_rpow\_window}) montre qu'il n'est \emph{pas} n\'ecessaire de borner $|\mathrm{Gm}_\Lambda(y)|$ pour tout $y \ge y_0$ : il suffit d'\'etablir la majoration \emph{unilat\'erale} $\mathrm{Gm}_\Lambda(y) \le y^\theta$ sur des intervalles multiplicatifs $[Y_k, Y_k^{3/2}]$ pour une suite d'\'echelles $Y_k \to \infty$ afin d'exclure tout z\'ero de $L(s,\chi)$ ($\chi \in \Lambda$) dans $\RePart(s) > \theta$.
-    \item \textbf{Plongement d'Artin--Frobenius dans des vari\'et\'es arithm\'etiques « h\^otes » (\code{HostExW}).} Pour majorer $\mathrm{Gm}_\Lambda(y)$ sur une fen\^etre donn\'ee $[Y, Y^{3/2}]$, la preuve construit, \`a cette \'echelle $Y$, un corps de nombres h\^ote $E$ et une famille de vari\'et\'es arithm\'etiques polaris\'ees (\code{FamP eps}) munie d'une application d'Artin r\'ealisant $\langle \psi \rangle$ avec \'equidistribution contr\^ol\'ee des classes de Frobenius (\code{Frame.Shares} de poids $\frac{4}{3o+1}$ et $\frac{3}{3o+1}$). La somme analytique sur les nombres premiers $p \le y$ est alors domin\'ee par des traces d'op\'erateurs de Frobenius / Hecke agissant sur cette famille (\code{WindowInequalityOfArtinInputs}).
+    dont les termes principaux polaires en $s=1$ ont \'et\'e exactement retranch\'es. Un th\'eor\`eme d'oscillation de type Landau--Tur\'an (\code{zeroFree\_of\_rpow\_window}) montre qu'il n'est \emph{pas} n\'ecessaire de borner $|\mathrm{Gm}_\Lambda(y)|$ pour tout $y \ge y_0$~: il suffit d'\'etablir la majoration \emph{unilat\'erale} $\mathrm{Gm}_\Lambda(y) \le y^\theta$ sur des intervalles multiplicatifs $[Y_k, Y_k^{3/2}]$ pour une suite d'\'echelles $Y_k \to \infty$ afin d'exclure tout z\'ero de $L(s,\chi)$ ($\chi \in \Lambda$) dans $\RePart(s) > \theta$.
+    \item \textbf{Plongement d'Artin--Frobenius dans des vari\'et\'es arithm\'etiques «~h\^otes~» (\code{HostExW}).} Pour majorer $\mathrm{Gm}_\Lambda(y)$ sur une fen\^etre donn\'ee $[Y, Y^{3/2}]$, la preuve construit, \`a cette \'echelle $Y$, un corps de nombres h\^ote $E$ et une famille de vari\'et\'es arithm\'etiques polaris\'ees (\code{FamP eps}) munie d'une application d'Artin r\'ealisant $\langle \psi \rangle$ avec \'equidistribution contr\^ol\'ee des classes de Frobenius (\code{Frame.Shares} de poids $\frac{4}{3o+1}$ et $\frac{3}{3o+1}$). La somme analytique sur les nombres premiers $p \le y$ est alors domin\'ee par des traces d'op\'erateurs de Frobenius / Hecke agissant sur cette famille (\code{WindowInequalityOfArtinInputs}).
     \item \textbf{Ouverture d'une fen\^etre automorphe (\code{VWin} au seuil $C_t = 401$).} L'approvisionnement en telles donn\'ees h\^otes \`a toute \'echelle (\code{supplyChi}) requiert l'existence de repr\'esentations galoisiennes associ\'ees aux formes automorphes polaris\'ees (\code{RowSrc}, construites par formule de Lefschetz holomorphe en poids~$1$ et rel\`evement th\^eta) ainsi que le changement de base isobare (\code{DefiniteNHolds}) et la comparaison des p\'eriodes cristallines sur les sch\'emas ab\'eliens CM (\code{TopMainZj}).
-    \item \textbf{S\'election globale connect\'ee par couplage de quatre moteurs (\code{TopG}, \code{EveryCharacterE}).} Pour extraire de la famille candidate un « design lisse » (\code{DesignExists}) v\'erifiant simultan\'ement les bornes spectrales, archim\'ediennes et $p$-adiques qui forcent $\mathrm{Gm}_\Lambda(y) \le y^{1/2+\varepsilon}$, le carrefour central \code{EveryCharacterE} r\'eunit~: (a) la positivit\'e de covolume d'Arakelov--Moriwaki (\code{CovolX}), (b) l'identit\'e de Siegel--Weil et la non-annulation sur un c\^one archim\'edien (\code{NeConeA}), (c) la d\'ecroissance de Fourier hors $K_0$ en rang~$3$ (\code{OffK0Closed}), et (d) le contr\^ole des d\'enominateurs de p\'eriodes cristallines via les r\'eseaux entiers de Bhatt--Scholze pour toute constante $C \ge 40$.
+    \item \textbf{S\'election globale connect\'ee par couplage de quatre moteurs (\code{TopG}, \code{EveryCharacterE}).} Pour extraire de la famille candidate un «~design lisse~» (\code{DesignExists}) v\'erifiant simultan\'ement les bornes spectrales, archim\'ediennes et $p$-adiques qui forcent $\mathrm{Gm}_\Lambda(y) \le y^{1/2+\varepsilon}$, le carrefour central \code{EveryCharacterE} r\'eunit~: (a) la positivit\'e de covolume d'Arakelov--Moriwaki (\code{CovolX}), (b) l'identit\'e de Siegel--Weil, la dualit\'e de Howe en type~II (M\'inguez) et la non-annulation sur un c\^one archim\'edien (\code{NeConeA}), (c) la d\'ecroissance de Fourier hors $K_0$ en rang~$3$ (\code{OffK0Closed}), et (d) le contr\^ole des d\'enominateurs de p\'eriodes cristallines via les $F$-cristaux prismatiques de Bhatt--Scholze pour toute constante $C \ge 40$.
 \end{enumerate}
 
 \begin{figure}[htbp]
 \centering
+\resizebox{0.97\textwidth}{!}{%
 \begin{tikzpicture}[
-    node distance=0.65cm and 0.6cm,
-    box/.style={draw=black!75, rounded corners=3pt, thick, align=center, font=\footnotesize, inner sep=5pt, fill=white},
-    stage/.style={draw=blue!45!black, rounded corners=4pt, thick, align=center, font=\footnotesize, inner sep=5.5pt, fill=blue!4},
-    pillar/.style={draw=teal!60!black, rounded corners=3pt, thick, align=center, font=\scriptsize, inner sep=4.5pt, fill=teal!5},
-    apex/.style={draw=red!65!black, rounded corners=4pt, very thick, align=center, font=\footnotesize\bfseries, inner sep=6pt, fill=red!5},
-    arr/.style={-{Stealth[length=2.3mm]}, thick, draw=black!70}
+    node distance=0.7cm and 0.6cm,
+    box/.style={draw=black!75, rounded corners=3pt, thick, align=center, font=\footnotesize, inner sep=6pt, fill=white},
+    stage/.style={draw=blue!45!black, rounded corners=4pt, thick, align=center, font=\footnotesize, inner sep=6.5pt, fill=blue!4},
+    pillar/.style={draw=teal!60!black, rounded corners=3pt, thick, align=center, font=\scriptsize, inner sep=5pt, fill=teal!5},
+    apex/.style={draw=red!65!black, rounded corners=4pt, very thick, align=center, font=\footnotesize\bfseries, inner sep=6.5pt, fill=red!5},
+    arr/.style={-{Stealth[length=2.4mm]}, thick, draw=black!70}
 ]
     % Stage 1
     \node[stage, text width=14.6cm] (s1) {
-        \textbf{\'Etage 1 — Moteur Galoisien \& Langlands Local} ($60\,637$ modules, Ch.~3)\\
-        Formule de Lefschetz holomorphe en poids $1$ (\code{GeoOne}) $+$ rel\`evement th\^eta (\code{TLiftK}) $\Longrightarrow$ repr\'esentations $\ell$-adiques $r_{\pi,\iota}~: \Gal(\overline{E}/E) \to \GL_n(\overline{\mathbb{Q}}_\ell)$ (\code{RowSrc}) \& param\`etres locaux (\code{RecTExists})
+        \textbf{\'Etage 1 — Moteur Galoisien \& Langlands Local} ($60\,637$ modules, Ch.~3)\\[0.2em]
+        Formule de Lefschetz holomorphe en poids $1$ (\code{GeoOne}) $+$ rel\`evement th\^eta (\code{TLiftK}) $\Longrightarrow$ repr\'esentations $\ell$-adiques $r_{\pi,\iota} : \Gal(\overline{E}/E) \to \GL_n(\overline{\mathbb{Q}}_\ell)$ (\code{RowSrc}) \& param\`etres locaux (\code{RecTExists})
     };
 
     % Stage 2
     \node[stage, text width=14.6cm, above=of s1] (s2) {
-        \textbf{\'Etage 2 — Fen\^etre Automorphe $\mathrm{VWin}$ au seuil $C_t = 401$} ($157\,199$ modules, \code{TopMainZj})\\
-        Changement de base isobare (\code{DefiniteNHolds}) $+$ finitude cohomologique (\code{LitCoh}) $+$ sch\'emas ab\'eliens CM \& Serre--Tate $\Longrightarrow$ $\forall \psi \in \mathcal{P},\; \mathrm{VWinAt}(\psi, 401)$ $\xrightarrow{\code{supplyChi}}$ familles h\^otes sur $[Y, Y^{3/2}]$
+        \textbf{\'Etage 2 — Fen\^etre Automorphe $\mathrm{VWin}$ au seuil $C_t = 401$} ($157\,199$ modules, \code{TopMainZj})\\[0.3em]
+        Changement de base isobare (\code{DefiniteNHolds}) $+$ finitude cohomologique (\code{LitCoh}) $+$ sch\'emas ab\'eliens CM \& Serre--Tate\\[0.25em]
+        $\Longrightarrow \forall \psi \in \mathcal{P},\; \mathrm{VWinAt}(\psi, 401) \;\; \xrightarrow{\;\code{supplyChi}\;} \;\; \text{familles h\^otes sur } [Y, Y^{3/2}]$
     };
 
     % Four Pillars
-    \node[pillar, text width=3.35cm, above left=0.75cm and -3.55cm of s2] (p1) {
+    \node[pillar, text width=3.35cm, above left=0.8cm and -3.55cm of s2] (p1) {
         \textbf{Pilier A~: Arakelov \& Moriwaki} (Ch.~1, 7, 8, 10)\\
         Hilbert--Samuel arithm\'etique $\Rightarrow$ seuil de covolume $C_0$ (\code{CovolX}, prop.~$L_3$)
     };
@@ -185,27 +194,27 @@ La strat\'egie mise en \oe uvre dans \texttt{riemann-lean} consiste \`a jeter un
     };
     \node[pillar, text width=3.35cm, right=0.28cm of p3] (p4) {
         \textbf{Pilier D~: Hodge $p$-adique} (Ch.~9)\\
-        R\'eseaux de Bhatt--Scholze, $B_{\mathrm{cris}}/B_{\mathrm{dR}}$, bornes $C \ge 40$ \& places $2,3$
+        $F$-cristaux de Bhatt--Scholze, $B_{\mathrm{cris}}/B_{\mathrm{dR}}$, bornes $C \ge 40$ \& places $2,3$
     };
 
     % Stage 3
-    \node[stage, text width=14.6cm, above=3.45cm of s2] (s3) {
-        \textbf{\'Etage 3 — Jonction Centrale \& In\'egalit\'e de Fen\^etre} (\code{EveryCharacterE}, \code{plugWin})\\
-        Design global connect\'e (\code{TopG} en $\lambda = 3/2$) $\Longrightarrow \mathrm{Gm}_\Lambda(y) \le y^{1/2+\varepsilon}$ sur $[Y, Y^{3/2}]$\\
-        $\xrightarrow{\text{Landau (\code{zeroFree\_of\_rpow\_window})}}$ $\mathrm{ZeroFreeAll}$ $\xrightarrow{\code{imprimitive}}$ $L(s,\chi) \neq 0$ pour $\RePart(s) > 1/2$ (\code{EveryCharacter})
+    \node[stage, text width=14.6cm, above=3.65cm of s2] (s3) {
+        \textbf{\'Etage 3 — Jonction Centrale \& In\'egalit\'e de Fen\^etre} (\code{EveryCharacterE}, \code{plugWin})\\[0.3em]
+        Design global connect\'e (\code{TopG} en $\lambda = 3/2$) $\Longrightarrow \mathrm{Gm}_\Lambda(y) \le y^{1/2+\varepsilon}$ sur $[Y, Y^{3/2}]$\\[0.45em]
+        $\xrightarrow{\;\text{Landau (\code{zeroFree\_of\_rpow\_window})}\;}\; \mathrm{ZeroFreeAll} \;\xrightarrow{\;\code{imprimitive}\;}\; L(s,\chi) \neq 0 \text{ pour } \RePart(s) > 1/2$ (\code{EveryCharacter})
     };
 
     % Stage 4
-    \node[apex, text width=10.2cm, above=0.75cm of s3, xshift=-2.1cm] (s4) {
-        \textbf{\'Etage 4 — \'Equation Fonctionnelle \& Bande Critique} (\code{Main})\\
-        Sym\'etrie $\Lambda(s,\chi) \leftrightarrow \Lambda(1-s,\chi^{-1})$, $\Gamma_{\mathbb{R}} \neq 0$ et facteurs d'Euler $|p^{-s}| < 1$\\
+    \node[apex, text width=10.1cm, above=0.8cm of s3, xshift=-2.15cm] (s4) {
+        \textbf{\'Etage 4 — \'Equation Fonctionnelle \& Bande Critique} (\code{Main})\\[0.2em]
+        Sym\'etrie $\Lambda(s,\chi) \leftrightarrow \Lambda(1-s,\chi^{-1})$, $\Gamma_{\mathbb{R}} \neq 0$ et facteurs d'Euler $|p^{-s}| < 1$\\[0.15em]
         $\Longrightarrow$ \textbf{Th\'eor\`eme~\ref{thm:grh}~: $0 < \RePart(s) < 1 \wedge L(s,\chi)=0 \Rightarrow \RePart(s) = 1/2$}
     };
 
-    \node[box, text width=3.8cm, right=0.45cm of s4] (cor) {
+    \node[box, text width=3.9cm, right=0.45cm of s4] (cor) {
         \textbf{Branche parall\`ele}\\
-        (\code{CorGKOf}, Th.~1.4)\\
-        Syst\`eme de Kato sur $\Un(3)/\mathbb{Q}(\sqrt{-3})$ $\Rightarrow$ borne sur $\Sha_U(\chi_\ell^{-e})$
+        (\code{CorGKOf}, Th.~\ref{thm:cor-gk})\\
+        Descente $\Un(3)/\mathbb{Q}(\sqrt{-3})$ \& Kato (\code{KatoO}) $\Rightarrow$ borne sur $\Sha_U(\chi_\ell^{-e})$
     };
 
     \draw[arr] (s1) -- (s2);
@@ -213,10 +222,14 @@ La strat\'egie mise en \oe uvre dans \texttt{riemann-lean} consiste \`a jeter un
     \draw[arr] (p2.north) -- (p2.north |- s3.south);
     \draw[arr] (p3.north) -- (p3.north |- s3.south);
     \draw[arr] (p4.north) -- (p4.north |- s3.south);
-    \draw[arr] (s2.west) -- ++(-0.32,0) |- (s3.west);
+    \draw[arr] (s2.west) -- ++(-0.35,0) |- (s3.west);
     \draw[arr] (s3.north -| s4.south) -- (s4.south);
-    \draw[arr, dashed] (s2.east) -- ++(0.32,0) |- (cor.east);
-\end{tikzpicture}
+    \draw[arr, dashed] (s2.east) -- ++(0.35,0) |- (cor.east);
+
+    % Padding box to guarantee zero clipping on all four sides
+    \path ([shift={(-0.18,-0.22)}]current bounding box.south west) rectangle ([shift={(0.18,0.22)}]current bounding box.north east);
+\end{tikzpicture}%
+}
 \caption{Architecture d\'eductive globale de la preuve dans \texttt{riemann-lean} reconstruite \`a partir des $30$ sommets d'articulation ($K^* = 10$, $Q = 0{,}79154$).}
 \label{fig:architecture}
 \end{figure}
@@ -258,7 +271,7 @@ avec une convergence absolue de la s\'erie sur $\rho$ assur\'ee par le facteur q
 
 Soit maintenant $\mathcal{P}$ (\code{PChar}) l'ensemble des couples $(f_\psi, \psi)$ o\`u $f_\psi \ge 1$ et $\psi$ est un caract\`ere de Dirichlet \emph{primitif} de conducteur $f_\psi$. \`A tout $\psi \in \mathcal{P}$, la formalisation associe le sous-groupe cyclique engendr\'e par $\psi$, ramen\'e aux caract\`eres primitifs qui induisent ses puissances~:
 \[
-\Lambda_\psi \;=\; \{\,\mathrm{prim}(\psi^k)~: k \in \mathbb{Z}\,\} \subset \mathcal{P}, \qquad o \;:=\; |\langle \psi \rangle| \ge 1,
+\Lambda_\psi \;=\; \{\,\mathrm{prim}(\psi^k) : k \in \mathbb{Z}\,\} \subset \mathcal{P}, \qquad o \;:=\; |\langle \psi \rangle| \ge 1,
 \]
 et note $\Lambda_\psi^\circ := \Lambda_\psi \setminus \{\mathbf{1}_1\}$ (\code{Level.Nt}).
 
@@ -275,7 +288,7 @@ Le choix du coefficient $(3o + 1)^{-1}$ est fondamental~: comme $|\Lambda_\psi^\
 \[
 w_\Lambda(n) \;=\; 1 + \frac{1}{3o + 1}\sum_{\eta \in \Lambda_\psi^\circ} \RePart\big(\eta(n)\big) \;\ge\; 1 - \frac{o - 1}{3o + 1} \;=\; \frac{2o + 2}{3o + 1} \;>\; \frac{2}{3} \;>\; 0.
 \]
-Autrement dit, la s\'erie de Dirichlet g\'en\'eratrice associ\'ee \`a $\mathrm{Gm}_\Lambda$ poss\`ede des \textbf{coefficients strictement positifs}, condition sine qua non pour appliquer un argument de positivité de type Landau--Pringsheim, tout en couplant simultan\'ement les z\'eros de $\zeta(s)$ et ceux de toutes les puissances non triviales de $\psi$ (avec $\eta^{-1} \in \Lambda_\psi^\circ$ d\`es que $\eta \in \Lambda_\psi^\circ$, ce qui garantit la r\'ealit\'e sym\'etrique du paquet).
+Autrement dit, la s\'erie de Dirichlet g\'en\'eratrice associ\'ee \`a $\mathrm{Gm}_\Lambda$ poss\`ede des \textbf{coefficients strictement positifs}, condition sine qua non pour appliquer un argument de positivit\'e de type Landau--Pringsheim, tout en couplant simultan\'ement les z\'eros de $\zeta(s)$ et ceux de toutes les puissances non triviales de $\psi$ (avec $\eta^{-1} \in \Lambda_\psi^\circ$ d\`es que $\eta \in \Lambda_\psi^\circ$, ce qui garantit la r\'ealit\'e sym\'etrique du paquet).
 
 \subsection{Le crit\`ere d'oscillation de Landau sur fen\^etres $[Y, Y^{1+\delta}]$}
 
@@ -294,8 +307,8 @@ Alors, pour tout $\eta \in \Lambda_\psi$ (en particulier pour $\eta = \psi$) et 
 \begin{proof}[Principe de la d\'emonstration (\code{lemmaL} / \code{windowHyp\_of\_rpow})]
 Expliquons pourquoi une borne \emph{unilat\'erale} restreinte \`a une suite d'intervalles $[Y, Y^{1+\delta}]$ suffit.
 \begin{enumerate}
-    \item Si toutes les fonctions $L(s,\eta)$ ($\eta \in \Lambda_\psi$) ne s'annulent pas sur $\RePart(s) > \theta$, il n'y a rien \`a d\'emontrer. Supposons par l'absurde que l'abscisse maximale des z\'eros du paquet $\beta_{\max} := \sup\{\RePart(\rho)~: \exists \eta \in \Lambda_\psi,\, L(\rho,\eta) = 0\}$ v\'erifie $\beta_{\max} > \theta$.
-    \item Si $\beta_{\max}$ \'etait atteint par un z\'ero r\'eel $\rho = \beta_0 > \theta$, la positivit\'e des coefficients $w_\Lambda(n) > 0$ de la transform\'ee de Mellin (lemme classique de Landau) ou le terme dominant $-\frac{y^{\beta_0}}{\beta_0(\beta_0-1)} > 0$ (car $0 < \beta_0 < 1 \Rightarrow \beta_0(\beta_0-1) < 0$ !) fournirait un terme positif croissant en $+c\,y^{\beta_0}$.
+    \item Si toutes les fonctions $L(s,\eta)$ ($\eta \in \Lambda_\psi$) ne s'annulent pas sur $\RePart(s) > \theta$, il n'y a rien \`a d\'emontrer. Supposons par l'absurde que l'abscisse maximale des z\'eros du paquet $\beta_{\max} := \sup\{\RePart(\rho) : \exists \eta \in \Lambda_\psi,\, L(\rho,\eta) = 0\}$ v\'erifie $\beta_{\max} > \theta$.
+    \item Si $\beta_{\max}$ \'etait atteint par un z\'ero r\'eel $\rho = \beta_0 > \theta$, la positivit\'e des coefficients $w_\Lambda(n) > 0$ de la transform\'ee de Mellin (lemme classique de Landau) ou le terme dominant $-\frac{y^{\beta_0}}{\beta_0(\beta_0-1)} > 0$ (car $0 < \beta_0 < 1 \Rightarrow \beta_0(\beta_0-1) < 0$) fournirait un terme positif croissant en $+c\,y^{\beta_0}$.
     \item Dans le cas g\'en\'eral o\`u des z\'eros complexes conjugu\'es $\rho = \beta + i\tau$ et $\overline{\rho} = \beta - i\tau$ approchent $\beta_{\max}$ ($\beta > \theta + 2\eta_0$), la contribution des z\'eros \`a $\mathrm{Gm}_\Lambda(y)$ est une somme trigonom\'etrique presque p\'eriodique en la variable logarithmique $u = \log y$. Sur tout intervalle logarithmique $[\log Y, (1+\delta)\log Y]$ de longueur $\delta \log Y \to +\infty$ lorsque $Y \to +\infty$, un argument de noyau positif de Fej\'er / sommes de puissances de Tur\'an--Landau sur un nombre fini de fr\'equences dominantes (combin\'e \`a la d\'ecroissance quadratique $|\rho(\rho-1)|^{-1}$ des hautes ordonn\'ees $|\tau|$) garantit l'existence d'au moins un point $y_* \in [Y, Y^{1+\delta}]$ o\`u $\mathrm{Gm}_\Lambda(y_*) \ge c_0\, y_*^{\beta - \eta_0}$.
     \item Pour $Y \ge Y_0$ assez grand, l'in\'egalit\'e $c_0\, y_*^{\beta - \eta_0} \le \mathrm{Gm}_\Lambda(y_*) \le C\, y_*^\theta$ contredit $\beta - \eta_0 > \theta$.
 \end{enumerate}
@@ -340,25 +353,25 @@ Toute la difficult\'e math\'ematique de la preuve se concentre donc dans l'\'eta
 
 \subsection{Donn\'ees h\^otes, \'equidistribution de classes et traces de Frobenius}
 
-Comment relier la somme analytique $\mathrm{Gm}_\Lambda(y)$ d\'efinie par~\eqref{eq:Gm} \`a un objet alg\'ebro-g\'eom\'etrique ? Les modules \code{Formalism.HC.Frame}, \code{HostRaw}, \code{Supply} et \code{WindowInequalityOfArtinInputs} introduisent la notion de \emph{donn\'ee h\^ote} (\code{Host R}) associ\'ee \`a un cadre fini $\varphi$ (\code{Frame}) d'ordre $o = |\langle \psi \rangle|$ :
+Comment relier la somme analytique $\mathrm{Gm}_\Lambda(y)$ d\'efinie par~\eqref{eq:Gm} \`a un objet alg\'ebro-g\'eom\'etrique~? Les modules \code{Formalism.HC.Frame}, \code{HostRaw}, \code{Supply} et \code{WindowInequalityOfArtinInputs} introduisent la notion de \emph{donn\'ee h\^ote} (\code{Host R}) associ\'ee \`a un cadre fini $\varphi$ (\code{Frame}) d'ordre $o = |\langle \psi \rangle|$~:
 \begin{itemize}
-    \item Un corps de nombres h\^ote $E$ et un homomorphisme de r\'eciprocit\'e d'Artin $\mathrm{art}_H~: (\mathbb{Z}/\cond_H\mathbb{Z})^\times \to \varphi.\mathrm{GG}$ tel que, pour un caract\`ere $\theta_0$ du groupe fini $\varphi.\mathrm{GG}$, le caract\`ere de Dirichlet compos\'e $\theta_0 \circ \mathrm{art}_H$ ait exactement $\psi$ pour caract\`ere primitif sous-jacent (\code{HostRaw.IsPrimOf}).
-    \item Un sous-ensemble distingu\'e $A_0 \subset A$ du groupe de param\`etres finis et un ensemble fini de cibles $T_H \subset A$ (\code{TT}) dont les translat\'ees approximent les poids rationnels exacts
+    \item Un corps de nombres h\^ote $E$ et un homomorphisme de r\'eciprocit\'e d'Artin $\mathrm{art}_H : (\mathbb{Z}/\cond_H\mathbb{Z})^\times \to \varphi.\mathrm{GG}$ tel que, pour un caract\`ere $\theta_0$ du groupe fini $\varphi.\mathrm{GG}$, le caract\`ere de Dirichlet compos\'e $\theta_0 \circ \mathrm{art}_H$ ait exactement $\psi$ pour caract\`ere primitif sous-jacent (\code{HostRaw.IsPrimOf}).
+    \item Un sous-ensemble distingu\'e $A_0 \subset A$ du groupe de param\`etres finis et un ensemble fini non vide de cibles $T_H \subset A$ (\code{TT}) dont les translat\'ees approximent les poids rationnels exacts
     \begin{equation}
     \label{eq:shares-weights}
-    \lambda_\varphi(\gamma) \;:=\; \frac{\mathbf{1}_{A_0}(\gamma)\cdot 4 + \mathbf{1}_{A\setminus A_0}(\gamma)\cdot 3}{3o + 1}, \qquad \left|\frac{|\{t \in T_H~: t - \gamma \in A_0\}|}{|T_H|} - \lambda_\varphi(\gamma)\right| \;\le\; \delta\,|T_H| \cdot |T_H|^{-1},
+    \lambda_\varphi(\gamma) \;:=\; \frac{4\,\mathbf{1}_{A_0}(\gamma) + 3\,\mathbf{1}_{A \setminus A_0}(\gamma)}{3o + 1}, \qquad \left|\frac{|\{t \in T_H : t - \gamma \in A_0\}|}{|T_H|} - \lambda_\varphi(\gamma)\right| \;\le\; \delta,
     \end{equation}
-    (\code{Frame.Shares}). Notons la correspondance arithm\'etique exacte entre le d\'enominateur $3o + 1$ de~\eqref{eq:shares-weights} et le poids $(3o + 1)^{-1}$ de la somme de Chebyshev $\mathrm{Gm}_\Lambda(y)$ dans~\eqref{eq:Gm}~: la diff\'erence $4 - 3 = 1$ entre $A_0$ et $A \setminus A_0$, divis\'ee par $3o + 1$, engendre par inversion de Fourier sur le groupe cyclique d'ordre $o$ exactement la combinaison $G(y) + (3o+1)^{-1}\sum_{\eta \neq 1}\RePart g_\eta(y)$ \`a un terme principal positif pr\`es !
+    (\code{Frame.Shares}, formalis\'e sous la forme non divis\'ee $\big||\{t \in T_H : t - \gamma \in A_0\}| - \lambda_\varphi(\gamma)\,|T_H|\big| \le \delta\,|T_H|$). Notons la correspondance arithm\'etique exacte entre le d\'enominateur $3o + 1$ de~\eqref{eq:shares-weights} et le poids $(3o + 1)^{-1}$ de la somme de Chebyshev $\mathrm{Gm}_\Lambda(y)$ dans~\eqref{eq:Gm}~: la diff\'erence $4 - 3 = 1$ entre $A_0$ et $A \setminus A_0$, divis\'ee par $3o + 1$, engendre par inversion de Fourier sur le groupe cyclique d'ordre $o$ exactement la combinaison $G(y) + (3o+1)^{-1}\sum_{\eta \neq 1}\RePart g_\eta(y)$ \`a un terme principal positif pr\`es.
     \item Pour chaque param\`etre d'\'echelle $x$ parcourant une fen\^etre $[Y, Y^\lambda]$ ($\lambda = 3/2$), une famille index\'ee de donn\'ees arithm\'etiques $D(x, i)$ (\code{FamP eps}) portant des syst\`emes compatibles de repr\'esentations / faisceaux dont les traces aux places non ramifi\'ees bornent sup\'erieurement la contribution des nombres premiers dans~\eqref{eq:Gm} \`a l'erreur $O(x^{1/2 + \varepsilon})$ pr\`es (\code{CoreAtH} $\Rightarrow$ \code{ChebyshevInequalityOnWindows}).
 \end{itemize}
 
 Le pont formel entre l'existence de ces donn\'ees h\^otes et le crit\`ere de Landau est scell\'e dans \code{ZeroFreeAllOfTopG.lean} par deux pr\'edicats~:
 \begin{enumerate}
     \item \textbf{Approvisionnement par caract\`ere (\code{HostExW (3/2) (GChi $\psi$).req})~:} pour tout $\psi \in \mathcal{P}$, l'existence de cadres h\^otes admissibles aux \'echelles arbitrairement grandes pour $\Lambda_\psi$ (\code{EAtH (Level.cyc $\psi$)} avec contr\^ole de discriminant/volume \code{VVle}).
-    \item \textbf{Principe de s\'election et de connexion globale (\code{TopG})~:} pour tout $\lambda > 1$ et toute contrainte locale-globale $G$, d\`es que \code{HostExW $\lambda$ G.req} est satisfait, la sous-classe des familles v\'erifiant les bornes de Schur globales et de ramification (\code{ChainTied}) est non vide \`a toute précision $\varepsilon > 0$ (\code{FamilyClassConnected (G.cls $\lambda$)}).
+    \item \textbf{Principe de s\'election et de connexion globale (\code{TopG})~:} pour tout $\lambda > 1$ et toute contrainte locale-globale $G$, d\`es que \code{HostExW $\lambda$ G.req} est satisfait, la sous-classe des familles v\'erifiant les bornes de Schur globales et de ramification (\code{ChainTied}) est non vide \`a toute pr\'ecision $\varepsilon > 0$ (\code{FamilyClassConnected (G.cls $\lambda$)}).
 \end{enumerate}
 
-\subsection{\'Etage 1 : Construction galoisienne par formule de Lefschetz en poids $1$ et rel\`evement th\^eta}
+\subsection{\'Etage 1~: Construction galoisienne par formule de Lefschetz en poids $1$ et rel\`evement th\^eta}
 
 Pour fabriquer les donn\'ees h\^otes et d\'emontrer la fen\^etre automorphe, \texttt{riemann-lean} ne postule aucun r\'esultat externe de correspondance de Langlands globale~: il red\'emontre en interne ($60\,637$ modules, Chapitre~3) l'existence des repr\'esentations galoisiennes attach\'ees aux repr\'esentations automorphes polaris\'ees~:
 
@@ -366,7 +379,7 @@ Pour fabriquer les donn\'ees h\^otes et d\'emontrer la fen\^etre automorphe, \te
 \label{prop:rowsrc}
 Pour tout corps CM $E$, toute cl\^oture alg\'ebrique $\Omega$, tout nombre premier $\ell$, tout plongement $\iota$ et toute paire $(\pi, \chi)$ form\'ee d'une repr\'esentation automorphe cuspidale alg\'ebrique r\'eguli\`ere $\pi$ de $\GL_n(\mathbb{A}_E)$ polaris\'ee par $\chi$ (\code{PolarizedPair $\pi$ $\chi$}), il existe une repr\'esentation galoisienne continue
 \[
-r_{\pi,\iota}~: \Gal(\Omega / E) \longrightarrow \GL_n(\overline{\mathbb{Q}}_\ell),
+r_{\pi,\iota} : \Gal(\Omega / E) \longrightarrow \GL_n(\overline{\mathbb{Q}}_\ell),
 \]
 un poids de Weil entier $\mathrm{wt} \in \mathbb{Z}$ et une collection de multi-ensembles de poids de Hodge--Tate $\mathrm{HT}$ v\'erifiant la compatibilit\'e locale-globale aux places non ramifi\'ees et potentiellement cristallines (\code{UpperTheory.GalStar.Row0b recT}).
 \end{proposition}
@@ -377,7 +390,7 @@ un poids de Weil entier $\mathrm{wt} \in \mathbb{Z}$ et une collection de multi-
     \item \code{Development} (\code{lem\_00302}) et \code{GaloisRepresentationsOfThetaLift} (\code{lem\_00037}, $60\,637$ modules) combinent \code{GeoOne} avec les noyaux th\^eta et l'identit\'e de Parseval th\^eta (\code{TLiftK}) pour transf\'erer ces constructions des groupes unitaires aux paires polaris\'ees de $\GL_n$, produisant \code{RowSrc} (\code{galoisLocalGlobalStrong\_recParameter}), accompagn\'e de l'existence de la correspondance de Langlands locale (\code{RecTExists}).
 \end{itemize}
 
-\subsection{\'Etage 2 : La fen\^etre automorphe $\mathrm{VWin}$ au seuil $C_t = 401$ (\code{TopMainZj})}
+\subsection{\'Etage 2~: La fen\^etre automorphe $\mathrm{VWin}$ au seuil $C_t = 401$ (\code{TopMainZj})}
 
 Le carrefour de plus haut score de Shapley de tout le graphe ($\mathrm{Score}_{D+F} = 0{,}15411$, c\^one de $157\,199$ modules soit $89{,}95\,\%$ du corpus) est le th\'eor\`eme \code{TopMainZj} (\code{lem\_00010}).
 
@@ -388,17 +401,17 @@ Le carrefour de plus haut score de Shapley de tout le graphe ($\mathrm{Score}_{D
 \label{eq:vwin}
 \forall \psi \in \mathcal{P}, \qquad \mathrm{VWinAt}(\psi, 401).
 \end{equation}
-Par le lemme de transfert \code{UpperTheory.Top.supplyChi}, la condition~\eqref{eq:vwin} combin\'ee \`a l'existence de classes de caract\`eres tordus admissibles (\code{admissibleClassesTwistedChar}) entra\^ine
+Par le lemme de transfert \code{UpperTheory.Top.supplyChi}, la condition~\eqref{eq:vwin} combin\'ee \`a l'existence de classes de caract\`eres tordus admissibles (\code{admissibleClassesTwistedChar}) entra\^ine, pour tout $\psi \in \mathcal{P}$, la propri\'et\'e \code{HostExW (3/2) (GChi $\psi$).req}~:
 \[
-\forall \psi \in \mathcal{P}, \qquad \mathrm{HostExW}\!\left(\frac{3}{2},\, (\mathrm{GChi}\;\psi).\mathrm{req}\right).
+\forall \psi \in \mathcal{P}, \qquad \operatorname{HostExW}\!\left(\frac{3}{2},\, (\mathrm{GChi}\;\psi).\mathrm{req}\right).
 \]
 \end{proposition}
 
 \noindent\textit{Ingr\'edients assembl\'es dans \code{TopMainZj.lean}~:}
-L'inspection directe de \code{TopMainZj.lean} montre que \code{VWin} r\'esulte de la conjonction de quatre grands paquets d\'emontr\'es en interne~:
+L'inspection directe de \code{TopMainZj.lean} et des d\'efinitions sous-jacentes dans \code{GlobalTheory.Published} montre que \code{VWin} r\'esulte de la conjonction de quatre grands paquets d\'emontr\'es en interne~:
 \begin{enumerate}
-    \item \textbf{Th\'eorie des repr\'esentations $p$-adiques de $\GL_n(F_w)$ (\code{LitLocAlt})~:} finitude et lemme g\'eom\'etrique de Bernstein--Zelevinsky, irr\'eductibilit\'e des produits unitaires de Bernstein, anneau polynomial de Zelevinsky, isomorphisme de Moy--Prasad--Jacquet, classification par multisegments de Langlands, th\'eor\`eme r\'eciproque local et caract\`eres r\'eguliers de Green.
-    \item \textbf{Th\'eorie automorphe globale et rel\`evement (\code{LiteratureAutomorphyHypothesis})~:} d\'ecroissance rapide des formes cuspidales, finitude de Harish-Chandra, rigidit\'e de Jacquet--Shalika, dualit\'e de Gelfand--Kazhdan, changement de base isobare (\code{DefiniteNHolds}), rel\`evement d'automorphie en niveau r\'esiduel de profondeur z\'ero (\code{WeakOfAtt}, \code{lem\_00032}), puret\'e de Clozel et th\'eor\`eme de Berger ($p$-adique de~Rham $\Rightarrow$ potentiellement semi-stable).
+    \item \textbf{Th\'eorie des repr\'esentations $p$-adiques de $\GL_n(F_w)$ (\code{LitLocAlt})~:} finitude et lemme g\'eom\'etrique de Bernstein--Zelevinsky~\cite{BernsteinZelevinsky1977}, irr\'eductibilit\'e des produits unitaires de Bernstein, anneau polynomial de Zelevinsky, isomorphisme de Moy--Prasad--Jacquet, classification par multisegments de Langlands, th\'eor\`eme r\'eciproque local et caract\`eres r\'eguliers de Green.
+    \item \textbf{Th\'eorie automorphe globale et rel\`evement (\code{LiteratureAutomorphyHypothesis})~:} d\'ecroissance rapide des formes cuspidales, finitude de Harish-Chandra, rigidit\'e de Jacquet--Shalika, dualit\'e de Gelfand--Kazhdan, changement de base isobare (\code{DefiniteNHolds}), rel\`evement d'automorphie en niveau r\'esiduel de profondeur z\'ero (\code{WeakOfAtt}, \code{lem\_00032}), lemme de puret\'e archim\'edienne de Clozel~\cite{Clozel1990} (\code{ClozelPurity.lean}, sym\'etrie $z \mapsto w_0 - z$ du caract\`ere infinit\'esimal des repr\'esentations cuspidales alg\'ebriques de $\GL_a(\mathbb{A}_E)$) et th\'eor\`eme de monodromie $p$-adique de Berger~\cite{Berger2002} (\code{DeRhamPotSemistable.lean}, toute repr\'esentation $\mathbb{Q}_\ell$-lin\'eaire continue de~Rham de $G_K$ est potentiellement semi-stable~: \code{IsDR $\to$ IsPst}).
     \item \textbf{Finitude en cohomologie galoisienne (\code{LitCoh}, \code{lem\_00028} \code{TemperedProductOfSquareIntegrable}, $146\,269$ modules)~:} caract\'eristique d'Euler--Poincar\'e globale et locale sur les corps cyclotomiques $p$-adiques et contr\^ole des $K$-types de s\'eries discr\`etes archim\'ediennes.
     \item \textbf{Sch\'emas ab\'eliens \`a multiplication complexe et p\'eriodes (\code{LiteratureCMHypothesis})~:} th\'eorie des d\'eformations de Grothendieck, cristal dual et rel\`evement cristallin lisse, bonne r\'eduction de Serre--Tate, comparaison des p\'eriodes de Gauss--Manin, th\'eor\`eme principal de la multiplication complexe, congruences de Siegel--Klingen--Deligne--Ribet et \'equations fonctionnelles de Hecke--Tate.
 \end{enumerate}
@@ -417,12 +430,12 @@ Math\'ematiquement, une famille candidate $Fm \in \code{FamP}\;\varepsilon$ para
 
 \emph{Communaut\'es 1, 7, 8 et 10 — $68\,825$ modules internes~; pivots \code{lem\_101721}, \code{lem\_68379}, \code{lem\_01817}, \code{lem\_00535}.}
 
-Pour construire par géométrie des nombres (type Siegel / Minkowski--Arakelov) une section globale non nulle de petite norme archim\'edienne sur une vari\'et\'e arithm\'etique $\mathcal{X} \to \mathrm{Spec}\,\mathcal{O}_E$, il faut minorer asymptotiquement le volume arithm\'etique d'un fibr\'e en droites hermitien $(\overline{\mathcal{L}}, \|\cdot\|)$, c'est-\`a-dire contr\^oler le covolume des r\'eseaux de sections globales dans les tours de niveaux.
+Pour construire par g\'eom\'etrie des nombres (type Siegel / Minkowski--Arakelov) une section globale non nulle de petite norme archim\'edienne sur une vari\'et\'e arithm\'etique $\mathcal{X} \to \mathrm{Spec}\,\mathcal{O}_E$, il faut minorer asymptotiquement le volume arithm\'etique d'un fibr\'e en droites hermitien $(\overline{\mathcal{L}}, \|\cdot\|)$, c'est-\`a-dire contr\^oler le covolume des r\'eseaux de sections globales dans les tours de niveaux.
 
 \begin{itemize}
-    \item Le dépôt formalise d'abord de z\'ero la \textbf{r\'esolution fonctorielle des singularit\'es et la principalisation des id\'eaux en caract\'eristique z\'ero} (\code{Development.ResolutionOfSingularities}, \code{BlowupSequence}, diviseurs \`a croisements normaux stricts \code{IsStrictNormalCrossings}), ainsi que la formule de Poincar\'e--Lelong et le th\'eor\`eme de Hilbert--Samuel arithm\'etique (\code{arithHilbertSamuel\_of\_principalisation}).
-    \item Sur cette base, \code{TopCovolSlim2Use} (\code{lem\_01817}, $6\,076$ lemmes domin\'es) applique le crit\`ere d'amplitude (bigness) de Moriwaki pour les fibr\'es hermitiens lisses (\code{IsSmoothHerm}), les compactifications toro\"idales (\code{ToroidalForFanKS}, \code{SiegelToroidalIntegral}), la semi-n\'egativit\'e de l'alg\`ebre de Lie semi-ab\'elienne et les d\'eformations de Grothendieck / Scholze--Weinstein.
-    \item En parall\`ele, \code{GoodTowerVolumeTheorem} (\code{lem\_101721}, Chapitre~1) et \code{HeightBoundOfDeepGood} (\code{lem\_68379}, Chapitre~7) contr\^olent la croissance des degrés et des hauteurs de Faltings / Chow dans les tours de niveaux profonds.
+    \item Le d\'ep\^ot formalise d'abord de z\'ero la \textbf{r\'esolution fonctorielle des singularit\'es et la principalisation des id\'eaux en caract\'eristique z\'ero} (\code{Development.ResolutionOfSingularities}, \code{BlowupSequence}, diviseurs \`a croisements normaux stricts \code{IsStrictNormalCrossings}), ainsi que la formule de Poincar\'e--Lelong et le th\'eor\`eme de Hilbert--Samuel arithm\'etique (\code{arithHilbertSamuel\_of\_principalisation}).
+    \item Sur cette base, \code{TopCovolSlim2Use} (\code{lem\_01817}, $6\,076$ lemmes domin\'es) et \code{HilbertSamuelG3OfMoriwaki.lean} appliquent les in\'egalit\'es de volume et d'auto-intersection arithm\'etique de Moriwaki~\cite{Moriwaki2000} (\code{MoriwakiHSStatement}, \code{MoriwakiBigStatement}) pour les fibr\'es hermitiens lisses nef sur les fibres (\code{IsSmoothHerm}, \code{NefOnFibres}), les compactifications toro\"idales (\code{ToroidalForFanKS}, \code{SiegelToroidalIntegral}), la semi-n\'egativit\'e de l'alg\`ebre de Lie semi-ab\'elienne et les d\'eformations de Grothendieck / Scholze--Weinstein.
+    \item En parall\`ele, \code{GoodTowerVolumeTheorem} (\code{lem\_101721}, Chapitre~1) et \code{HeightBoundOfDeepGood} (\code{lem\_68379}, Chapitre~7) contr\^olent la croissance des degr\'es et des hauteurs dans les tours de niveaux profonds.
     \item La synth\`ese dans \code{CovolumeOfSlimAndHyp} (\code{lem\_00535}, Chapitre~10) fournit le pr\'edicat \code{GlobalTheory.CovTop.CovolX}~:
     \begin{equation}
     \label{eq:covolx}
@@ -437,9 +450,9 @@ Pour construire par géométrie des nombres (type Siegel / Minkowski--Arakelov) 
 
 Une borne de covolume produit des sections arithm\'etiques, mais encore faut-il relier leurs p\'eriodes aux valeurs centrales ou aux coefficients de Fourier--Whittaker automorphes sans que le rel\`evement th\^eta ne s'annule identiquement~:
 \begin{itemize}
-    \item Les hypoth\`eses \code{ThetaIntegralsAgree} et \code{LocalMatching} (d\'emontr\'ees et inject\'ees dans \code{EveryCharacterE}) formalisent l'identit\'e de Siegel--Weil convergente pour les groupes unitaires/orthogonaux (\code{SiegelWeilUnitaryConvergent2}), la dualit\'e locale de Howe r\'eelle et non ramifi\'ee (\code{howeUnram\_holds}) ainsi que le transfert th\^eta explicite de M\'inguez vers $\GL_n$ (\code{theta\_integrals\_of\_minguez}).
+    \item Les hypoth\`eses \code{ThetaIntegralsAgree} et \code{LocalMatching} (d\'emontr\'ees et inject\'ees dans \code{EveryCharacterE}) formalisent l'identit\'e de Siegel--Weil convergente pour les groupes unitaires~\cite{KudlaRallis1994} (\code{SiegelWeilUnitaryConvergent2}), la dualit\'e locale de Howe~\cite{Howe1979} r\'eelle et non ramifi\'ee (\code{howeUnram\_holds}) ainsi que la correspondance de Howe explicite de M\'inguez pour les paires duales de type~II $\GL_n(k) \times \GL_m(k)$ sur un corps local non archim\'edien~\cite{Minguez2008} (\code{MinguezThetaGL} dans \code{HypothesesAbsDet.lean}, \code{theta\_integrals\_of\_minguez} dans \code{ThetaIntegralsOfMinguez.lean}).
     \item On en d\'eduit d'une part que les formes lin\'eaires de Hecke / niveau s\'eparent les \'etats (\code{FunctionalsSeparate}), d'autre part la rationalit\'e des structures th\^eta (\code{RowRat}) et l'\'evaluation sur la grille ad\'elique \code{EvLgG (GridA (max $C_{F_0}$ $C_{F_1}$))}.
-    \item Sur la place archim\'edienne, \code{NonexceptionalConeArchimedean} (\code{lem\_00469}, Chapitre~6) d\'emontre la non-annulation \code{NeConeA}~: il existe une fonction test polynomiale $f$ dans la repr\'esentation de Weil--Fock telle que l'int\'egrale orbitale contre la mesure de Haar sur le c\^one non exceptionnel ne s'annule pas, emp\^echant toute dég\'en\'erescence archim\'edienne du noyau th\^eta.
+    \item Sur la place archim\'edienne, \code{NonexceptionalConeArchimedean} (\code{lem\_00469}, Chapitre~6) d\'emontre la non-annulation \code{NeConeA}~: il existe une fonction test polynomiale $f$ dans la repr\'esentation de Weil--Fock telle que l'int\'egrale orbitale contre la mesure de Haar sur le c\^one non exceptionnel ne s'annule pas, emp\^echant toute d\'eg\'en\'erescence archim\'edienne du noyau th\^eta.
     \item Enfin, \code{lem\_65889} (Chapitre~5, \code{GL3Theta}) aligne les param\`etres de Satake standards et le noyau de la r\'eciprocit\'e d'Artin globale sur les courbes et vari\'et\'es CM.
 \end{itemize}
 
@@ -447,7 +460,7 @@ Une borne de covolume produit des sections arithm\'etiques, mais encore faut-il 
 
 \emph{Communaut\'e 4 — $15\,539$ modules internes~; pivot \code{lem\_07476}.}
 
-Lorsqu'on moyenne des traces d'op\'erateurs sur une famille de sous-groupes de congruence ou de vari\'et\'es de drapeaux (\code{LFlag}), les termes non g\'en\'eriques (contributions hors du sous-groupe compact maximal $K_0$ ou orbites d\'eg\'en\'er\'ees en rang~$3$) pourraient a priori dominer le terme principal et d\'etruire l'exposant $1/2 + \varepsilon$. Le th\'eor\`eme \code{OffK0Closed.offDiag} (\code{lem\_07476}) utilise la multiplicit\'e un dans le branchement unitaire et un trou spectral (\code{MultiplicityOneUnitaryBranchingOfGapHyp}) pour \'etablir la d\'ecroissance de Fourier hors diagonale (\code{FourierDecayAlt}) pour les familles de rang~$3$. Dans \code{ShapeWin.lean}, cette estimation alimente directement \code{selection\_closed\_of\_wu\_decay} (\code{hC5}), qui cl\^ot la sélection analytique des ponts de divisibilit\'e (\code{BridgeRowsK}).
+Lorsqu'on moyenne des traces d'op\'erateurs sur une famille de sous-groupes de congruence ou de vari\'et\'es de drapeaux (\code{LFlag}), les termes non g\'en\'eriques (contributions hors du sous-groupe compact maximal $K_0$ ou orbites d\'eg\'en\'er\'ees en rang~$3$) pourraient a priori dominer le terme principal et d\'etruire l'exposant $1/2 + \varepsilon$. Le th\'eor\`eme \code{OffK0Closed.offDiag} (\code{lem\_07476}) utilise la multiplicit\'e un dans le branchement unitaire et un trou spectral (\code{MultiplicityOneUnitaryBranchingOfGapHyp}) pour \'etablir la d\'ecroissance de Fourier hors diagonale (\code{FourierDecayAlt}) pour les familles de rang~$3$. Dans \code{ShapeWin.lean}, cette estimation alimente directement \code{selection\_closed\_of\_wu\_decay} (\code{hC5}), qui cl\^ot la s\'election analytique des ponts de divisibilit\'e (\code{BridgeRowsK}).
 
 \subsection{Pilier D~: Th\'eorie de Hodge $p$-adique enti\`ere, constantes $C \ge 40$ et places $p \in \{2, 3\}$}
 
@@ -455,7 +468,7 @@ Lorsqu'on moyenne des traces d'op\'erateurs sur une famille de sous-groupes de c
 
 Aux places finies de mauvaise r\'eduction ou de ramification sauvage (notamment $p = 2$ et $p = 3$, ou aux places divisant le niveau cyclotomique), les comparaisons de p\'eriodes na\"ives introduisent des d\'enominateurs incontr\^ol\'es en puissances de $p$ qui feraient exploser le terme d'erreur dans l'in\'egalit\'e de fen\^etre~\eqref{eq:window-bound}.
 \begin{itemize}
-    \item La preuve formalise les r\'eseaux cristallins entiers de Bhatt--Scholze (\code{BhattScholzeIntegral}, Dieudonn\'e prismatique \code{PrismaticDieudonneHodge}), les anneaux de Fontaine $B_{\mathrm{cris}} \subset B_{\mathrm{dR}}$, les sous-espaces locaux de Bloch--Kato ainsi que la dualit\'e locale de Tate et la formule de caract\'eristique d'Euler locale (\code{LocalEulerCharK}).
+    \item La preuve formalise l'\'equivalence de Bhatt--Scholze~\cite{BhattScholze2023} entre r\'eseaux galoisiens cristallins entiers sur $\mathbb{Z}_\ell$ et $F$-cristaux prismatiques sur un prisme parfait / mod\`ele $A_{\mathrm{inf}}$ (\code{BhattScholzeIntegral.lean}, \code{crystallineLattice\_prismaticFCrystal\_perfectPrism}, \code{PrismaticDieudonneHodge}), ainsi que les anneaux de Fontaine $B_{\mathrm{cris}} \subset B_{\mathrm{dR}}$, les sous-espaces locaux de Bloch--Kato, la dualit\'e locale de Tate et la formule de caract\'eristique d'Euler locale (\code{LocalEulerCharK}).
     \item \code{CrystallinePeriodBoundAllConstantGeForty} (\code{lem\_116027}) et \code{Conclusion41OfHyp} (\code{lem\_94874}) d\'emontrent que pour toute constante d'\'echelle enti\`ere $C \ge 40$ (et $8\,C_T \le C$ avec $C_T \ge 40$), les d\'enominateurs d'\'el\'ements dans la comparaison des p\'eriodes cristallines et des valeurs propres d'inertie sont uniform\'ement born\'es (\code{ElementDenominator.Conclusion2 D C}).
     \item Parall\`element, \code{ClosedOfAll.lean} (\code{boundAtTwoThree\_family\_of\_prints}) contr\^ole sp\'ecifiquement les facteurs locaux aux nombres premiers sauvages $2$ et $3$ (\code{BoundAtTwoAndThreeForFamily}), fournissant l'hypoth\`ese \code{hN} requise par \code{EveryCharacterE.hypsE2}.
 \end{itemize}
@@ -464,10 +477,10 @@ Aux places finies de mauvaise r\'eduction ou de ramification sauvage (notamment 
 
 R\'ecapitulons l'encha\^inement exact qui conclut la preuve dans \code{EveryCharacter.lean} et \code{MainConclusion.lean}~:
 \begin{enumerate}
-    \item \code{RowSrc} (Proposition~\ref{prop:rowsrc}) et \code{RecTExists} instancient la structure d'interface \code{OpenLiteratureStatements}, tandis que \code{TopMainZj} (Proposition~\ref{prop:vwin}) fournit \code{VWin}.
-    \item \code{EveryCharacterOfLiteratureOfVWin} (\code{lem\_00041}) alimente tous les paquets géométriques, spectraux et $p$-adiques (Piliers~A \`a~D) dans \code{EveryCharacterE.everyE2} (\code{lem\_00255}), qui construit un \'el\'ement de \code{Hyps S0.NL DRS}.
-    \item Par \code{ShapeOf.shape\_of} et \code{ShapeWin.shapeWin} (appuy\'es sur les caract\`eres r\'eguliers de Green \code{GLq.Green} pour l'irr\'eductibilit\'e gén\'erique \code{link\_irr} et sur le th\'eor\`eme de design combinatoire \code{topDesWin}), cet habitant de \code{Hyps} implique \code{TopG}.
-    \item Dans \code{plugWin}, \code{TopG} est évalu\'e en $\lambda = \frac{3}{2} > 1$ contre l'approvisionnement $\psi \mapsto \code{supplyChi}\;\psi\;(\code{hV}\;\psi)$ issu de $\mathrm{VWinAt}(\psi, 401)$. Par \code{zeroFreeAll\_of\_topG}, cela produit pour chaque $\psi \in \mathcal{P}$ et tout $\varepsilon > 0$ assez petit une famille connect\'ee $Fm \in (\mathrm{GChi}\;\psi).\mathrm{cls}(3/2)$ v\'erifiant \code{ChainTied}, donc par \code{level\_gm\_le\_on\_family\_scales} la majoration
+    \item \code{RowSrc} (Proposition~\ref{prop:rowsrc}) et \code{RecTExists} instancient la structure d'interface \code{OpenLiteratureStatements} (notamment la compatibilit\'e locale-globale duale \code{caraianiLocalGlobalDual}~\cite{Caraiani2012}), tandis que \code{TopMainZj} (Proposition~\ref{prop:vwin}) fournit \code{VWin}.
+    \item \code{EveryCharacterOfLiteratureOfVWin} (\code{lem\_00041}) alimente tous les paquets g\'eom\'etriques, spectraux et $p$-adiques (Piliers~A \`a~D) dans \code{EveryCharacterE.everyE2} (\code{lem\_00255}), qui construit un \'el\'ement de \code{Hyps S0.NL DRS}.
+    \item Par \code{ShapeOf.shape\_of} et \code{ShapeWin.shapeWin} (appuy\'es sur les caract\`eres r\'eguliers de Green \code{GLq.Green} pour l'irr\'eductibilit\'e g\'en\'erique \code{link\_irr} et sur le th\'eor\`eme de design combinatoire \code{topDesWin}), cet habitant de \code{Hyps} implique \code{TopG}.
+    \item Dans \code{plugWin}, \code{TopG} est \'evalu\'e en $\lambda = \frac{3}{2} > 1$ contre l'approvisionnement $\psi \mapsto \code{supplyChi}\;\psi\;(\code{hV}\;\psi)$ issu de $\mathrm{VWinAt}(\psi, 401)$. Par \code{zeroFreeAll\_of\_topG}, cela produit pour chaque $\psi \in \mathcal{P}$ et tout $\varepsilon > 0$ assez petit une famille connect\'ee $Fm \in (\mathrm{GChi}\;\psi).\mathrm{cls}(3/2)$ v\'erifiant \code{ChainTied}, donc par \code{level\_gm\_le\_on\_family\_scales} la majoration
     \[
     \mathrm{Gm}_{\Lambda_\psi}(y) \;\le\; y^{\frac{1}{2} + \varepsilon} \qquad \forall y \in [Y,\, Y^{3/2}]
     \]
@@ -480,10 +493,10 @@ R\'ecapitulons l'encha\^inement exact qui conclut la preuve dans \code{EveryChar
 \label{sec:corgk}
 % ============================================================================
 
-Un lecteur examinant uniquement le fichier racine \code{Main.lean} constate qu'il importe \code{Supplements.Kernels.MainTheoremsAll}, lequel importe \`a la fois \code{MainTheoremsCritical} et \code{SmallClassNumbers.CorGKOf} (\code{lem\_00005}, dont le c\^one propre couvre $170\,284$ modules). Une clarification importante pour tout rapporteur est que \textbf{\code{CorGKOf} n'est pas utilis\'e dans la d\'emonstration de GRH}~:
+Un lecteur examinant uniquement le fichier racine \code{Main.lean} constate qu'il importe \code{Supplements.Kernels.MainTheoremsAll}, lequel importe \`a la fois \code{MainTheoremsCritical} et \code{SmallClassNumbers.CorGKOf} (\code{lem\_00005}, dont le c\^one propre couvre $170\,284$ modules). Une clarification essentielle pour tout rapporteur est que \textbf{\code{CorGKOf} n'intervient aucunement dans la d\'emonstration de GRH}~:
 \begin{itemize}
     \item Dans \code{Main.lean}, \code{LFunction\_eq\_zero\_re := claimAll.2.1} et \code{riemannHypothesis := rhOfAll} proviennent exclusivement de \code{Supplements.Kernels.MainTheorems}, qui d\'epend uniquement de \code{MainConclusion}, \code{CritLine} et \code{ClaimStrip}.
-    \item \code{CorGKOf.lean} et \code{ClassNumberThree.lean} constituent un \emph{corollaire arithm\'etique compagnon} démontr\'e \`a partir des m\^emes \'Etages~1 et~2 (\code{RowSrc}, \code{DefiniteNHolds}, \code{TopMainZj})~: en travaillant sur le corps quadratique imaginaire $K_3^* = \mathbb{Q}(\sqrt{-3})$ de discriminant $-3$ et de nombre de classes $h(K_3^*) = 1$ (d\'emontr\'e dans \code{classNumber\_three} via la borne de Minkowski et $\pi > 3$), la preuve combine le syst\`eme d'Euler de Kato sph\'erique (\code{katoTwoW\_of\_printsH}), le rel\`evement adjoint en cohomologie et l'automorphie sur le groupe unitaire \`a trois variables $\Un(3)$ pour borner polynomialement en $e$ la somme pond\'er\'ee par $\log \ell$ des longueurs des groupes de Bloch--Kato / Tate--Shafarevich $\Sha_U(\chi_\ell^{-e})$ (Th\'eor\`eme~\ref{thm:cor-gk}).
+    \item \code{CorGKOf.lean}, \code{ClassNumberThree.lean} et \code{ConjStableShaFam.lean} forment un \emph{corollaire arithm\'etique compagnon} d\'emontr\'e \`a partir des m\^emes \'Etages~1 et~2 (\code{RowSrc}, \code{DefiniteNHolds}, \code{TopMainZj})~: l'objet born\'e $\Sha_U(\chi_\ell^{-e})$ est le groupe de cohomologie de Selmer cyclotomique sur $\mathbb{Q}$ (\code{LocSel $\rho$ $\top$ (shaFam $\mathbb{Q}$ $\Omega$ $(2\ell)$)}), compos\'e des classes de $H^1(\Gal(\overline{\mathbb{Q}}/\mathbb{Q}), (\mathcal{O}_\ell \otimes_{\mathbb{Z}_\ell} \mathbb{Q}_\ell/\mathbb{Z}_\ell)(\chi_\ell^{-e}))$ non ramifi\'ees partout et localement triviales aux places divisant $2\ell$. Pour le borner polynomialement en $e$, la preuve utilise la m\'ethode endoscopique / de Ribet sur le groupe unitaire \`a trois variables $\Un(3)$ au-dessus du corps quadratique imaginaire $K_3^* = \mathbb{Q}(\sqrt{-3})$ de nombre de classes $h(K_3^*) = 1$ (\code{classNumber\_three}, d\'emontr\'e via la borne de Minkowski et $\pi > 3$), aliment\'ee par le th\'eor\`eme de finitude de Selmer de K.~Kato~\cite{Kato2004} pour les tordus critiques non centraux des formes modulaires paraboliques classiques de $\GL_2$ (\code{KatoO} / \code{WeilSphericalRecords.katoTwoW\_of\_printsH}) et par le rel\`evement adjoint en cohomologie (Th\'eor\`eme~\ref{thm:cor-gk}).
 \end{itemize}
 
 % ============================================================================
@@ -498,39 +511,39 @@ Le Tableau~\ref{tab:rosetta} fournit la table de traduction exacte permettant \`
 \begin{table}[htbp]
 \centering
 \scriptsize
-\renewcommand{\arraystretch}{1.22}
-\begin{tabularx}{\textwidth}{>{\ttfamily\raggedright\arraybackslash}p{4.4cm} p{4.1cm} X}
+\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\textwidth}{>{\ttfamily\raggedright\arraybackslash}p{4.4cm} p{4.0cm} X}
 \toprule
 \normalfont\textbf{Identifiant Lean 4} & \textbf{Objet math\'ematique classique} & \textbf{D\'efinition / R\^ole exact dans la preuve} \\
 \midrule
-Statements.\hspace{0pt}DirichletLZerosOnLine & \'Enonc\'e complet de GRH (Th.~\ref{thm:grh}) & $\forall N \ge 1, \chi \bmod N, 0 < \RePart(s) < 1, L(s,\chi)=0 \Rightarrow \RePart(s)=1/2$ (\code{Mathlib}). \\
-UpperTheory.\hspace{0pt}EveryCharacter & Non-annulation sur $\RePart(s) > 1/2$ (Th.~\ref{thm:right-half-plane}) & $\forall N \ge 1, \chi \bmod N, \RePart(s)>1/2, (\chi \neq 1 \vee s \neq 1) \Rightarrow L(s,\chi) \neq 0$. \\
+Statements.\hspace{0pt}DirichletLZerosOnLine & \'Enonc\'e complet de GRH (Th.~\ref{thm:grh}) & $\forall N \ge 1,\; \chi \bmod N,\; 0 < \RePart(s) < 1,\; L(s,\chi)=0 \Rightarrow \RePart(s)=1/2$ (\code{Mathlib}). \\
+UpperTheory.\hspace{0pt}EveryCharacter & Non-annulation sur $\RePart(s) > 1/2$ (Th.~\ref{thm:right-half-plane}) & $\forall N \ge 1,\; \chi \bmod N,\; \RePart(s)>1/2,\; (\chi \neq 1 \vee s \neq 1) \Rightarrow L(s,\chi) \neq 0$. \\
 Formalism.HC.\hspace{0pt}PChar & Caract\`ere de Dirichlet primitif $\psi \in \mathcal{P}$ & Couple $(f_\psi, \psi)$ avec $f_\psi \ge 1$ et $\psi.\mathrm{IsPrimitive}$. \\
 Formalism.HC.An.G / An.gChi & Sommes de von~Mangoldt liss\'ees $G(y), g_\chi(y)$ & Sommes de Ces\`aro $\sum_{n \le y}\Lambda(n)\chi(n)(y/n-1)$ diminu\'ees des r\'esidus en $s=1$ (\'Eq.~\ref{eq:Gy}--\ref{eq:gchi}). \\
 Formalism.HC.\hspace{0pt}Level.Gm & Fonction de paquet cyclique $\mathrm{Gm}_\Lambda(y)$ & $G(y) + (3o+1)^{-1}\sum_{\eta \in \langle\psi\rangle\setminus\{1\}} \RePart g_\eta(y)$ (\'Eq.~\ref{eq:Gm}). \\
 Deduction.\hspace{0pt}zeroFree\_\hspace{0pt}of\_\hspace{0pt}rpow\_\hspace{0pt}window & Crit\`ere d'oscillation de Landau sur fen\^etre & $\mathrm{Gm}_\Lambda(y) \le C y^\theta$ sur $[Y_k, Y_k^{1+\delta}]$ ($Y_k \to \infty$) $\Rightarrow L(s,\eta) \neq 0$ sur $\RePart(s)>\theta$. \\
-Frame.lam / Frame.Shares & Poids d'\'equidistribution de Frobenius & Poids $\frac{4}{3o+1}$ sur $A_0$ et $\frac{3}{3o+1}$ sur $A\setminus A_0$ reproduisant les coefficients de $\mathrm{Gm}_\Lambda$. \\
+Frame.lam / Frame.Shares & Poids d'\'equidistribution de Frobenius & Poids $\frac{4}{3o+1}$ sur $A_0$ et $\frac{3}{3o+1}$ sur $A \setminus A_0$ (\'ecart $\le \delta$, \'Eq.~\ref{eq:shares-weights}). \\
 HostExW (3/2) (GChi $\psi$).req & Familles h\^otes sur fen\^etres $[Y, Y^{3/2}]$ & R\'ealisation d'Artin $\theta \circ \mathrm{art}_H \sim \psi$ avec contr\^ole d'erreur \code{EAtH} et de volume \code{VVle}. \\
 UpperTheory.\hspace{0pt}GalStar.\hspace{0pt}Row0b recT & Repr\'esentations galoisiennes $r_{\pi,\iota}$ (Prop.~\ref{prop:rowsrc}) & Associ\'ees aux paires automorphes cuspidales r\'eguli\`eres polaris\'ees (\code{RowSrc}, \code{lem\_00012}). \\
 GeoOne & R\'ealisation g\'eom\'etrique en poids $1$ & Construite par formule de Lefschetz holomorphe (\code{lem\_01791}). \\
-BaseChange\hspace{0pt}IsobaricN & Changement de base isobare sur $\GL_n$ & Décomposition isobare sur les corps CM (\code{DefiniteNHolds}, \code{lem\_00011}). \\
-UpperTheory.\hspace{0pt}Top.VWin & Fen\^etre automorphe au seuil $401$ (Prop.~\ref{prop:vwin}) & $\forall \psi \in \mathcal{P}, \mathrm{VWinAt}(\psi, 401)$~; alimente \code{supplyChi} (\code{TopMainZj}, \code{lem\_00010}). \\
+BaseChange\hspace{0pt}IsobaricN & Changement de base isobare sur $\GL_n$ & D\'ecomposition isobare sur les corps CM (\code{DefiniteNHolds}, \code{lem\_00011}). \\
+UpperTheory.\hspace{0pt}Top.VWin & Fen\^etre automorphe au seuil $401$ (Prop.~\ref{prop:vwin}) & $\forall \psi \in \mathcal{P},\; \mathrm{VWinAt}(\psi, 401)$~; alimente \code{supplyChi} (\code{TopMainZj}, \code{lem\_00010}). \\
 UpperTheory.\hspace{0pt}Top.TopG & Connexion globale des designs lisses & Extrait dans \code{FamP eps} une famille v\'erifiant \code{ChainTied} (\code{ShapeWin}, \code{DesWin}). \\
 GlobalTheory.\hspace{0pt}CovTop.CovolX & Seuil de positivit\'e de covolume $C_0$ (Pilier~A) & Issu de l'amplitude de Moriwaki et de Hilbert--Samuel arithm\'etique (\code{lem\_01817}, \code{lem\_00535}). \\
-NeConeA & Non-annulation sur le c\^one archim\'edien (Pilier~B) & Int\'egrale orbitale de Weil--Fock non nulle (\code{lem\_00469}). \\
+MinguezThetaGL / NeConeA & Howe type~II \& c\^one archim\'edien (Pilier~B) & Correspondance th\^eta sur $\GL_n \times \GL_m$ et int\'egrale de Weil--Fock non nulle (\code{lem\_00469}). \\
 OffK0Closed.\hspace{0pt}offDiag & D\'ecroissance de Fourier hors $K_0$ (Pilier~C) & Estimation hors diagonale en rang~$3$ sur vari\'et\'es de drapeaux (\code{lem\_07476}). \\
-Element\hspace{0pt}Denominator.\hspace{0pt}Conclusion2 & Borne sur les p\'eriodes cristallines (Pilier~D) & Contr\^ole des d\'enominateurs pour tout $C \ge 40$ via Bhatt--Scholze et $B_{\mathrm{cris}}$ (\code{lem\_116027}). \\
+BhattScholze\hspace{0pt}Integral / Conclusion2 & $F$-cristaux prismatiques \& bornes (Pilier~D) & R\'eseaux cristallins sur $\mathbb{Z}_\ell$ et d\'enominateurs born\'es pour $C \ge 40$ (\code{lem\_116027}). \\
 OpenLiterature\hspace{0pt}Statements & Interface modulaire interne (non axiomatique) & Structure \code{Prop} instanci\'ee inconditionnellement par \code{RowSrc} et \code{recTExists} dans \code{MainConclusion}. \\
-SmallClassNumbers.\hspace{0pt}Bound / ShaU & Borne sur $\Sha_U(\chi_\ell^{-e})$ sur $\mathbb{Q}(\sqrt{-3})$ & Th\'eor\`eme~\ref{thm:cor-gk} (\code{CorGKOf}, \code{lem\_00005}), branche parall\`ele hors du c\^one de \code{claimAll}. \\
+SmallClassNumbers.\hspace{0pt}Bound / ShaU & Borne sur $\Sha_U(\chi_\ell^{-e})$ sur $\mathbb{Q}$ (Th.~\ref{thm:cor-gk}) & Cohomologie cyclotomique trivialis\'ee en $2\ell$, born\'ee via $\Un(3)/\mathbb{Q}(\sqrt{-3})$ et \code{KatoO} (\code{lem\_00005}). \\
 \bottomrule
 \end{tabularx}
-\caption{Dictionnaire de correspondance entre les concepts math\'ematiques classiques et les déclarations formelles de \texttt{riemann-lean}.}
+\caption{Dictionnaire de correspondance entre les concepts math\'ematiques classiques et les d\'eclarations formelles de \texttt{riemann-lean}.}
 \label{tab:rosetta}
 \end{table}
 
 \subsection{Protocole d'audit formel pour l'acceptation par une revue math\'ematique}
 
-Pour qu'une preuve formelle de cette ampleur soit pleinement recevable par une revue de math\'ematiques, l'évaluation par les pairs se divise proprement en deux volets compl\'ementaires~: la compr\'ehension de l'architecture conceptuelle (fournie par les Sections~\ref{sec:analytic} \`a~\ref{sec:corgk}) et la garantie qu'aucun artefact du syst\`eme formel ne biaise le r\'esultat. Dans Lean~4, une formalisation compil\'ee ne peut \^etre infid\`ele au th\'eor\`eme math\'ematique annonc\'e que par trois m\'ecanismes limitativement \'enum\'erables~:
+Pour qu'une preuve formelle de cette ampleur soit pleinement recevable par une revue de math\'ematiques, l'\'evaluation par les pairs se divise proprement en deux volets compl\'ementaires~: la compr\'ehension de l'architecture conceptuelle (fournie par les Sections~\ref{sec:analytic} \`a~\ref{sec:corgk}) et la garantie qu'aucun artefact du syst\`eme formel ne biaise le r\'esultat. Dans Lean~4, une formalisation compil\'ee ne peut \^etre infid\`ele au th\'eor\`eme math\'ematique annonc\'e que par trois m\'ecanismes limitativement \'enum\'erables~:
 
 \begin{enumerate}
     \item \textbf{Alt\'eration des d\'efinitions dans l'\'enonc\'e cible (\emph{Statement Hacking}).} L'audit int\'egral de \code{Main.lean} (13 lignes), \code{Statements.lean} (21 lignes), \code{lakefile.toml} et \code{lake-manifest.json} confirme que le projet pointe directement sur le d\'ep\^ot officiel \texttt{leanprover-community/mathlib4} (r\'evision \code{0df444a3...}, toolchain \code{leanprover/lean4:v4.33.1}) et utilise sans modification \code{riemannZeta} et \code{DirichletCharacter.LFunction}. Les quantificateurs ($N \ge 1$, $\chi \bmod N$, $0 < \RePart(s) < 1$) sont standards et non vides.
@@ -557,20 +570,30 @@ L.~Alp\"oge et Claude,
 \emph{\texttt{riemann-lean}: A Formalization of the Generalized Riemann Hypothesis in Lean~4},
 Code source formel ($175\,187$ fichiers \texttt{.lean}, toolchain \texttt{lean4:v4.33.1}), novembre 2026.
 
-\bibitem{BhattScholze2022}
-B.~Bhatt et P.~Scholze,
-\emph{Prisms and prismatic cohomology},
-Ann.\ of Math.\ (2) \textbf{196} (2022), no.~3, 1135--1275.
+\bibitem{Berger2002}
+L.~Berger,
+\emph{Repr\'esentations $p$-adiques et \'equations diff\'erentielles},
+Invent.\ Math.\ \textbf{148} (2002), no.~2, 219--284.
 
 \bibitem{BernsteinZelevinsky1977}
 I.~N.~Bernstein et A.~V.~Zelevinsky,
 \emph{Induced representations of reductive $\mathfrak{p}$-adic groups. I},
 Ann.\ Sci.\ \'Ec.\ Norm.\ Sup\'er.\ (4) \textbf{10} (1977), no.~4, 441--472.
 
+\bibitem{BhattScholze2023}
+B.~Bhatt et P.~Scholze,
+\emph{Prismatic $F$-crystals and crystalline Galois representations},
+Camb.\ J.\ Math.\ \textbf{11} (2023), no.~2, 507--562.
+
 \bibitem{Caraiani2012}
 A.~Caraiani,
 \emph{Local-global compatibility and the action of monodromy on nearby cycles},
 Duke Math.\ J.\ \textbf{161} (2012), no.~12, 2311--2413.
+
+\bibitem{Clozel1990}
+L.~Clozel,
+\emph{Motifs et formes automorphes~: applications du principe de fonctorialit\'e},
+in \emph{Automorphic forms, Shimura varieties, and $L$-functions}, Vol.~I, Perspect.\ Math.\ \textbf{10}, Academic Press, 1990, 77--159.
 
 \bibitem{Howe1979}
 R.~Howe,
@@ -581,6 +604,11 @@ in \emph{Automorphic forms, representations and $L$-functions}, Proc.\ Sympos.\ 
 H.~Iwaniec et E.~Kowalski,
 \emph{Analytic Number Theory},
 Amer.\ Math.\ Soc.\ Colloquium Publications, vol.~53, Providence, RI, 2004.
+
+\bibitem{Kato2004}
+K.~Kato,
+\emph{$p$-adic Hodge theory and values of zeta functions of modular forms},
+Ast\'erisque \textbf{295} (2004), 117--290.
 
 \bibitem{KudlaRallis1994}
 S.~S.~Kudla et S.~Rallis,
@@ -594,7 +622,7 @@ in \emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certifie
 
 \bibitem{Minguez2008}
 A.~M\'inguez,
-\emph{Correspondance de Howe explicite~: paires duales de type II},
+\emph{Correspondance de Howe explicite~: paires duales de type~II},
 Ann.\ Sci.\ \'Ec.\ Norm.\ Sup\'er.\ (4) \textbf{41} (2008), no.~5, 717--741.
 
 \bibitem{Moriwaki2000}

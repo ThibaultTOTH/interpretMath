@@ -2,9 +2,9 @@
 
 Pipeline neuro-symbolique **sans fuite sémantique (*zero data leakage*)** pour **décompiler, partitionner, compresser et auditer** des preuves formelles géantes en Lean 4 (dizaines de milliers à dizaines de millions de lignes) sous la forme d'une **monographie mathématique structurée** et d'un **Atlas de Preuve interactif**.
 
-📘 **Exposé mathématique de la preuve de GRH (format revue de mathématiques) :**
-- [**`ANALYSE_MATHEMATIQUE_GRH.md`**](ANALYSE_MATHEMATIQUE_GRH.md) — Analyse mathématique complète (critère de Landau sur fenêtres $[Y, Y^{3/2}]$, sommes de Chebyshev pondérées en $(3o+1)^{-1}$, fenêtre automorphe `VWin` au seuil $401$, couplage d'Arakelov–Moriwaki / Siegel–Weil / Fourier / Bhatt–Scholze et dictionnaire formel)
-- [**`paper/analyse_mathematique_preuve_grh.pdf`**](paper/analyse_mathematique_preuve_grh.pdf) — Version PDF typographiée LaTeX/TikZ prête pour relecture mathématique ([source `.tex`](paper/analyse_mathematique_preuve_grh.tex))
+📘 **Mathematical Exposition of the GRH Proof (Journal / Referee Edition — English & French):**
+- 🇬🇧 **English:** [**`MATHEMATICAL_EXPOSITION_GRH.md`**](MATHEMATICAL_EXPOSITION_GRH.md) | [**`paper/mathematical_exposition_grh_en.pdf`**](paper/mathematical_exposition_grh_en.pdf) ([`.tex` source](paper/mathematical_exposition_grh_en.tex))
+- 🇫🇷 **Français :** [**`ANALYSE_MATHEMATIQUE_GRH.md`**](ANALYSE_MATHEMATIQUE_GRH.md) | [**`paper/analyse_mathematique_preuve_grh.pdf`**](paper/analyse_mathematique_preuve_grh.pdf) ([source `.tex`](paper/analyse_mathematique_preuve_grh.tex))
 
 📄 **Documentation méthodologique du moteur `interpretMath` v8.6 :** [**`ARTICLE.md`**](ARTICLE.md)
 
