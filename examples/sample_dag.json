@@ -1,0 +1,153 @@
+{
+  "version": "1.0",
+  "target_theorem": "NavierStokes.GlobalRegularity_2D",
+  "metadata": {
+    "source_repo": "synthetic_ai_navier_stokes_proof",
+    "total_declarations": 14,
+    "extracted_at": "2026-11-23T14:30:00Z"
+  },
+  "nodes": [
+    {
+      "id": "Mathlib.Analysis.InnerProductSpace.Basic.norm_inner_le",
+      "name": "norm_inner_le",
+      "kind": "theorem",
+      "statement_lean": "∀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (x y : E), |⟪x, y⟫| ≤ ‖x‖ * ‖y‖",
+      "dependencies": [],
+      "is_mathlib": true,
+      "tactics_count": 5
+    },
+    {
+      "id": "Mathlib.Analysis.Calculus.Deriv.Basic.hasDerivAt_const",
+      "name": "hasDerivAt_const",
+      "kind": "theorem",
+      "statement_lean": "∀ (c : ℝ) (x : ℝ), HasDerivAt (fun _ => c) 0 x",
+      "dependencies": [],
+      "is_mathlib": true,
+      "tactics_count": 2
+    },
+    {
+      "id": "Mathlib.Analysis.Sobolev.GagliardoNirenberg_2D",
+      "name": "GagliardoNirenberg_2D",
+      "kind": "theorem",
+      "statement_lean": "∀ (u : H1_space ℝ²), ‖u‖_{L4}⁴ ≤ 2 * ‖u‖_{L2}² * ‖∇u‖_{L2}²",
+      "dependencies": [],
+      "is_mathlib": true,
+      "tactics_count": 80
+    },
+    {
+      "id": "NavierStokes.step_01_trilinear_antisymmetry",
+      "name": "step_01_trilinear_antisymmetry",
+      "kind": "lemma",
+      "statement_lean": "∀ (u v w : SmoothVectorField ℝ²), B(u, v, w) = - B(u, w, v)",
+      "dependencies": ["Mathlib.Analysis.InnerProductSpace.Basic.norm_inner_le"],
+      "is_mathlib": false,
+      "tactics_count": 18
+    },
+    {
+      "id": "NavierStokes.step_02_routine_integration_by_parts",
+      "name": "step_02_routine_integration_by_parts",
+      "kind": "lemma",
+      "statement_lean": "∀ (u : SmoothVectorField ℝ²), ∫ (u · ∇)u · u dx = 0",
+      "dependencies": ["NavierStokes.step_01_trilinear_antisymmetry"],
+      "is_mathlib": false,
+      "tactics_count": 8
+    },
+    {
+      "id": "NavierStokes.step_03_routine_algebraic_distrib",
+      "name": "step_03_routine_algebraic_distrib",
+      "kind": "lemma",
+      "statement_lean": "∀ (a b c : ℝ), a * (b - c) + a * c = a * b",
+      "dependencies": [],
+      "is_mathlib": false,
+      "tactics_count": 3
+    },
+    {
+      "id": "NavierStokes.step_04_energy_equality_basic",
+      "name": "step_04_energy_equality_basic",
+      "kind": "lemma",
+      "statement_lean": "∀ (t : ℝ) (u : Solution), 1/2 * d/dt ‖u(t)‖_{L2}² + ν * ‖∇u(t)‖_{L2}² = 0",
+      "dependencies": [
+        "NavierStokes.step_02_routine_integration_by_parts",
+        "NavierStokes.step_03_routine_algebraic_distrib"
+      ],
+      "is_mathlib": false,
+      "tactics_count": 35
+    },
+    {
+      "id": "NavierStokes.step_05_enstrophy_transport",
+      "name": "step_05_enstrophy_transport",
+      "kind": "lemma",
+      "statement_lean": "∀ (t : ℝ) (ω : Vorticity), d/dt ‖ω(t)‖_{L2}² + 2 * ν * ‖∇ω(t)‖_{L2}² = 0",
+      "dependencies": [
+        "NavierStokes.step_01_trilinear_antisymmetry",
+        "Mathlib.Analysis.Sobolev.GagliardoNirenberg_2D"
+      ],
+      "is_mathlib": false,
+      "tactics_count": 45
+    },
+    {
+      "id": "NavierStokes.step_06_unreachable_dead_code_test",
+      "name": "step_06_unreachable_dead_code_test",
+      "kind": "lemma",
+      "statement_lean": "∀ (x : ℝ), x + 0 = x",
+      "dependencies": [],
+      "is_mathlib": false,
+      "tactics_count": 1
+    },
+    {
+      "id": "NavierStokes.step_07_nonlinear_cancellation_identity",
+      "name": "step_07_nonlinear_cancellation_identity",
+      "kind": "lemma",
+      "statement_lean": "∀ (u : Solution) (t : ℝ), ∫ ((u(t) · ∇)u(t)) · Δu(t) dx = 0",
+      "dependencies": [
+        "NavierStokes.step_05_enstrophy_transport",
+        "Mathlib.Analysis.Sobolev.GagliardoNirenberg_2D"
+      ],
+      "is_mathlib": false,
+      "tactics_count": 62
+    },
+    {
+      "id": "NavierStokes.step_08_gronwall_routine_bound",
+      "name": "step_08_gronwall_routine_bound",
+      "kind": "lemma",
+      "statement_lean": "∀ (y : ℝ → ℝ) (C : ℝ), (∀ t, y'(t) ≤ 0) → y(t) ≤ y(0)",
+      "dependencies": ["Mathlib.Analysis.Calculus.Deriv.Basic.hasDerivAt_const"],
+      "is_mathlib": false,
+      "tactics_count": 6
+    },
+    {
+      "id": "NavierStokes.step_09_uniform_enstrophy_bound",
+      "name": "step_09_uniform_enstrophy_bound",
+      "kind": "lemma",
+      "statement_lean": "∀ (t : ℝ) (ω : Vorticity), ‖ω(t)‖_{L2}² ≤ ‖ω(0)‖_{L2}² * exp(- 2 * ν * t)",
+      "dependencies": [
+        "NavierStokes.step_07_nonlinear_cancellation_identity",
+        "NavierStokes.step_08_gronwall_routine_bound"
+      ],
+      "is_mathlib": false,
+      "tactics_count": 28
+    },
+    {
+      "id": "NavierStokes.step_10_sobolev_embedding_routine",
+      "name": "step_10_sobolev_embedding_routine",
+      "kind": "lemma",
+      "statement_lean": "∀ (u : Solution), ‖u‖_{L∞} ≤ C * ‖ω‖_{L2}",
+      "dependencies": ["Mathlib.Analysis.Sobolev.GagliardoNirenberg_2D"],
+      "is_mathlib": false,
+      "tactics_count": 12
+    },
+    {
+      "id": "NavierStokes.GlobalRegularity_2D",
+      "name": "GlobalRegularity_2D",
+      "kind": "theorem",
+      "statement_lean": "∀ (u₀ : SmoothVectorField ℝ²) (T > 0), ∃! (u : SmoothSolutionOn [0, T]), u(0) = u₀",
+      "dependencies": [
+        "NavierStokes.step_04_energy_equality_basic",
+        "NavierStokes.step_09_uniform_enstrophy_bound",
+        "NavierStokes.step_10_sobolev_embedding_routine"
+      ],
+      "is_mathlib": false,
+      "tactics_count": 50
+    }
+  ]
+}

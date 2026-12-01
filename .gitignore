@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+
+# Rust
+**/target/
+
+# Lean 4
+**/.lake/
+**/*.olean
+
+# LaTeX build intermediates
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# Legacy / scratch archive
+archive/
+
+# Large raw DAG cones, LLM caches, and intermediate iterations
+examples/anthropic_flt_cone.json
+examples/riemann_grh_cone.json
+examples/riemann_prop_defs.json
+examples/*_cache.json
+examples/blind_hierarchical_grh_v84*
+examples/blind_hierarchical_grh_v85*
+examples/blind_monograph_grh_v84*
+examples/blind_monograph_grh_v85*
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

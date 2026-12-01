@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>interpretMath : Proof Atlas & DAG Inspector</title>
+  
+  <!-- Vis Network for interactive DAG -->
+  <script type="text/javascript" src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+  
+  <!-- KaTeX for live LaTeX rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --pivot: #ef4444;
+      --target: #f59e0b;
+      --routine: #3b82f6;
+      --mathlib: #10b981;
+      --accent: #6366f1;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+    header {
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.5px; }
+    .badge {
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(99, 102, 241, 0.2);
+      color: #818cf8;
+      border: 1px solid rgba(99, 102, 241, 0.3);
+    }
+    .controls {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .search-box {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 6px;
+      color: #fff;
+      font-size: 0.85rem;
+      width: 220px;
+    }
+    .btn {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .btn-outline.active {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: var(--pivot);
+      color: var(--pivot);
+    }
+    .main-container {
+      display: flex;
+      flex: 1;
+      height: calc(100vh - 58px);
+      position: relative;
+    }
+    #network-view {
+      flex: 1;
+      height: 100%;
+      background: #0b1120;
+    }
+    .inspector-panel {
+      width: 440px;
+      background: var(--card-bg);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 20px;
+    }
+    .panel-header {
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .node-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-top: 6px;
+      word-break: break-all;
+    }
+    .classification-tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-bottom: 4px;
+    }
+    .tag-PIVOT_LEMMA { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid #ef4444; }
+    .tag-TARGET_THEOREM { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid #f59e0b; }
+    .tag-SYNTHESIZED_ABSTRACTION { background: rgba(139, 92, 246, 0.25); color: #a78bfa; border: 1px solid #8b5cf6; }
+    .tag-FACTORED_INSTANCE { background: rgba(6, 182, 212, 0.25); color: #22d3ee; border: 1px solid #06b6d4; }
+    .tag-ROUTINE_PLUMBING { background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid #3b82f6; }
+    .tag-PRUNED_SUBTREE_ATTRIBUTED { background: rgba(148, 163, 184, 0.15); color: #94a3b8; border: 1px dashed #64748b; }
+    .tag-EXTERNAL_MATHLIB { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid #10b981; }
+
+    .section-title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin: 16px 0 8px 0;
+      letter-spacing: 0.5px;
+    }
+    .latex-box {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      min-height: 50px;
+      font-size: 1.05rem;
+      line-height: 1.5;
+    }
+    .sketch-box {
+      background: rgba(99, 102, 241, 0.08);
+      border-left: 3px solid var(--accent);
+      padding: 10px 14px;
+      border-radius: 0 6px 6px 0;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: #e2e8f0;
+    }
+    .code-box {
+      background: #090d16;
+      border: 1px solid #1e293b;
+      padding: 10px;
+      border-radius: 6px;
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: 0.8rem;
+      color: #93c5fd;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+    .dep-pill {
+      display: inline-block;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      font-size: 0.75rem;
+      padding: 4px 8px;
+      border-radius: 4px;
+      margin: 2px 4px 2px 0;
+      color: #cbd5e1;
+      cursor: pointer;
+    }
+    .dep-pill:hover { border-color: var(--accent); color: #fff; }
+    .legend {
+      position: absolute;
+      bottom: 20px;
+      left: 20px;
+      background: rgba(30, 41, 59, 0.85);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      display: flex;
+      gap: 16px;
+      font-size: 0.75rem;
+      z-index: 10;
+    }
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>interpretMath</h1>
+      <span class="badge">Proof Atlas & Slicer</span>
+    </div>
+    <div class="controls">
+      <button id="macroViewBtn" class="btn btn-outline" title="Condenser le DAG en macro-chapitres">📚 Vue Macro (5 Chapitres)</button>
+      <select id="chapterSelect" class="search-box" style="width: 190px; display: none;">
+        <option value="">Tous les Chapitres</option>
+      </select>
+      <input type="text" id="searchInput" class="search-box" placeholder="Rechercher lemme / concept...">
+      <button id="filterPivotsBtn" class="btn btn-outline">🎯 Pivots Seuls</button>
+      <input type="file" id="fileInput" accept=".json" style="display:none">
+      <button class="btn" onclick="document.getElementById('fileInput').click()">Charger DAG JSON</button>
+    </div>
+  </header>
+
+  <div class="main-container">
+    <div id="network-view"></div>
+
+    <div class="legend">
+      <div class="legend-item"><span class="legend-dot" style="background:#f59e0b"></span> Cible Finale</div>
+      <div class="legend-item"><span class="legend-dot" style="background:#ef4444"></span> Lemme Pivot Inédit</div>
+      <div class="legend-item"><span class="legend-dot" style="background:#8b5cf6"></span> Abstraction Synthétisée (LGG)</div>
+      <div class="legend-item"><span class="legend-dot" style="background:#06b6d4"></span> Instance Factorisée</div>
+      <div class="legend-item"><span class="legend-dot" style="background:#3b82f6"></span> Routine / Plomberie</div>
+      <div class="legend-item"><span class="legend-dot" style="background:#64748b; border: 1px dashed #94a3b8;"></span> Élagué par Citation (MCTS)</div>
+      <div class="legend-item"><span class="legend-dot" style="background:#10b981"></span> Mathlib / Axiome Externe</div>
+    </div>
+
+    <div class="inspector-panel" id="inspector">
+      <div class="panel-header">
+        <span id="nodeClass" class="classification-tag tag-PIVOT_LEMMA">Sélectionner un nœud</span>
+        <div id="nodeTitle" class="node-title">Cliquez sur un nœud du graphe</div>
+      </div>
+
+      <div class="section-title">Énoncé Mathématique (LaTeX)</div>
+      <div id="latexContainer" class="latex-box">Aucun nœud sélectionné</div>
+
+      <div class="section-title">Idée de Preuve (Synthèse 3 Lignes)</div>
+      <div id="sketchContainer" class="sketch-box">Sélectionnez un lemme pivot ou un théorème pour voir la synthèse générée par Ollama.</div>
+
+      <div id="citationSection" style="display:none;">
+        <div class="section-title">Attribution Académique (arXiv / MCTS)</div>
+        <div id="citationContainer" class="sketch-box" style="border-left-color: #10b981; background: rgba(16, 185, 129, 0.08);"></div>
+      </div>
+
+      <div class="section-title">Code Formel Lean 4</div>
+      <pre id="leanCode" class="code-box">-- Sélectionnez un nœud pour afficher le code formel</pre>
+
+      <div class="section-title">Dépendances Directes</div>
+      <div id="dependenciesContainer"></div>
+    </div>
+  </div>
+
+  <script>
+    let network = null;
+    let rawData = null;
+    let onlyPivots = false;
+    let isMacroView = true; // Default to macro-modular view on colossal proofs!
+    let selectedChapter = "";
+
+    const colorMap = {
+      "TARGET_THEOREM": { background: "#f59e0b", border: "#d97706" },
+      "PIVOT_LEMMA": { background: "#ef4444", border: "#b91c1c" },
+      "SYNTHESIZED_ABSTRACTION": { background: "#8b5cf6", border: "#7c3aed" },
+      "FACTORED_INSTANCE": { background: "#06b6d4", border: "#0891b2" },
+      "ROUTINE_PLUMBING": { background: "#3b82f6", border: "#1d4ed8" },
+      "PRUNED_SUBTREE_ATTRIBUTED": { background: "#334155", border: "#64748b" },
+      "EXTERNAL_MATHLIB": { background: "#10b981", border: "#047857" }
+    };
+
+    const chapterColors = [
+      { background: "#4f46e5", border: "#6366f1" },
+      { background: "#0891b2", border: "#06b6d4" },
+      { background: "#2563eb", border: "#3b82f6" },
+      { background: "#7c3aed", border: "#8b5cf6" },
+      { background: "#d97706", border: "#f59e0b" },
+      { background: "#059669", border: "#10b981" },
+    ];
+
+    function initNetwork(dagData) {
+      rawData = dagData;
+      updateChapterSelect();
+      if (rawData.chapters && rawData.chapters.length > 0) {
+        document.getElementById("macroViewBtn").style.display = "inline-block";
+        document.getElementById("chapterSelect").style.display = "inline-block";
+      } else {
+        isMacroView = false;
+        document.getElementById("macroViewBtn").style.display = "none";
+        document.getElementById("chapterSelect").style.display = "none";
+      }
+      renderGraph();
+    }
+
+    function updateChapterSelect() {
+      const select = document.getElementById("chapterSelect");
+      select.innerHTML = '<option value="">Tous les Chapitres</option>';
+      if (rawData && rawData.chapters) {
+        rawData.chapters.forEach(chap => {
+          const opt = document.createElement("option");
+          opt.value = chap.id;
+          opt.textContent = `Chapitre ${chap.id} (${chap.node_count} lemmes)`;
+          select.appendChild(opt);
+        });
+      }
+    }
+
+    function renderGraph() {
+      if (!rawData) return;
+
+      if (isMacroView && rawData.chapters && rawData.chapters.length > 0) {
+        renderMacroGraph();
+      } else {
+        renderDetailedGraph();
+      }
+    }
+
+    function renderMacroGraph() {
+      const nodes = [];
+      const edges = [];
+
+      rawData.chapters.forEach((chap, idx) => {
+        const cTheme = chapterColors[idx % chapterColors.length];
+        const isApex = idx === rawData.chapters.length - 1;
+
+        nodes.push({
+          id: `chap_${chap.id}`,
+          label: `${chap.title}\n\n📊 ${chap.node_count} lemmes | 🚪 ${chap.gateway_nodes.length} Passerelles`,
+          shape: "box",
+          size: isApex ? 40 : 30,
+          color: {
+            background: cTheme.background,
+            border: isApex ? "#fbbf24" : cTheme.border,
+            highlight: { background: "#ec4899", border: "#be185d" }
+          },
+          borderWidth: isApex ? 3 : 1.5,
+          font: { color: "#ffffff", size: 13, face: "system-ui", multi: true, bold: { color: "#ffffff" } },
+          margin: 16
+        });
+
+        (chap.depends_on_chapters || []).forEach(depId => {
+          edges.push({
+            from: `chap_${chap.id}`,
+            to: `chap_${depId}`,
+            arrows: "to",
+            width: 2.5,
+            color: { color: "#64748b", highlight: "#818cf8" }
+          });
+        });
+      });
+
+      const container = document.getElementById("network-view");
+      const data = { nodes: new vis.DataSet(nodes), edges: new vis.DataSet(edges) };
+      const options = {
+        layout: {
+          hierarchical: {
+            direction: "DU", // Down-Up: Foundational chapters at bottom, Apex at top
+            sortMethod: "directed",
+            levelSeparation: 130,
+            nodeSpacing: 280
+          }
+        },
+        physics: false,
+        interaction: { hover: true, tooltipDelay: 200 }
+      };
+
+      if (network) network.destroy();
+      network = new vis.Network(container, data, options);
+
+      network.on("selectNode", function(params) {
+        if (params.nodes.length > 0) {
+          const selectedId = params.nodes[0];
+          const chapId = parseInt(selectedId.replace("chap_", ""));
+          const chap = rawData.chapters.find(c => c.id === chapId);
+          if (chap) showChapterInspector(chap);
+        }
+      });
+
+      // Show first or apex chapter on load
+      if (rawData.chapters.length > 0) {
+        showChapterInspector(rawData.chapters[rawData.chapters.length - 1]);
+      }
+    }
+
+    function renderDetailedGraph() {
+      const nodes = [];
+      const edges = [];
+      const filterTerm = document.getElementById("searchInput").value.toLowerCase();
+
+      const filteredNodes = rawData.nodes.filter(n => {
+        if (onlyPivots && (n.classification === "ROUTINE_PLUMBING" || n.classification === "EXTERNAL_MATHLIB")) {
+          return false;
+        }
+        if (selectedChapter && n.cluster_id != selectedChapter) {
+          return false;
+        }
+        if (filterTerm) {
+          const matchName = n.name.toLowerCase().includes(filterTerm);
+          const matchLean = n.statement_lean.toLowerCase().includes(filterTerm);
+          const matchSketch = (n.annotation?.proof_sketch || "").toLowerCase().includes(filterTerm);
+          return matchName || matchLean || matchSketch;
+        }
+        return true;
+      });
+
+      const nodeSet = new Set(filteredNodes.map(n => n.id));
+
+      filteredNodes.forEach(n => {
+        const c = colorMap[n.classification] || colorMap["ROUTINE_PLUMBING"];
+        const isPivot = n.classification === "PIVOT_LEMMA" || n.classification === "TARGET_THEOREM";
+        nodes.push({
+          id: n.id,
+          label: n.name.length > 22 ? n.name.substring(0, 20) + "..." : n.name,
+          shape: isPivot ? "box" : "dot",
+          size: isPivot ? 25 : 12,
+          color: {
+            background: c.background,
+            border: c.border,
+            highlight: { background: "#ec4899", border: "#be185d" }
+          },
+          font: { color: "#ffffff", size: isPivot ? 12 : 10, face: "system-ui" },
+          margin: 8
+        });
+
+        (n.dependencies || []).forEach(depId => {
+          if (nodeSet.has(depId)) {
+            edges.push({
+              from: n.id,
+              to: depId,
+              arrows: "to",
+              color: { color: "#334155", highlight: "#818cf8" }
+            });
+          }
+        });
+      });
+
+      const container = document.getElementById("network-view");
+      const data = { nodes: new vis.DataSet(nodes), edges: new vis.DataSet(edges) };
+      const options = {
+        layout: {
+          hierarchical: {
+            direction: "DU",
+            sortMethod: "directed",
+            levelSeparation: 80,
+            nodeSpacing: 160
+          }
+        },
+        physics: false,
+        interaction: { hover: true, tooltipDelay: 200 }
+      };
+
+      if (network) network.destroy();
+      network = new vis.Network(container, data, options);
+
+      network.on("selectNode", function(params) {
+        if (params.nodes.length > 0) {
+          const selectedId = params.nodes[0];
+          const node = rawData.nodes.find(n => n.id === selectedId);
+          if (node) showInspector(node);
+        }
+      });
+    }
+
+    function showChapterInspector(chap) {
+      document.getElementById("nodeTitle").textContent = chap.title;
+      const tag = document.getElementById("nodeClass");
+      tag.className = "classification-tag tag-TARGET_THEOREM";
+      tag.textContent = `MACRO-CHAPITRE ${chap.id} (${chap.node_count} LEMMES)`;
+
+      const latexEl = document.getElementById("latexContainer");
+      latexEl.innerHTML = `<strong>Domaine Mathématique :</strong> <tt>${chap.primary_namespace}</tt><br>` +
+        `<strong>Taille du Sous-Graphe :</strong> ${chap.node_count} lemmes certifiés.<br>` +
+        `<strong>Passerelles d'échange :</strong> ${chap.gateway_nodes.length} lemmes pivots.`;
+
+      const sketchEl = document.getElementById("sketchContainer");
+      sketchEl.textContent = chap.summary || "Synthèse conceptuelle du chapitre.";
+
+      const citationSec = document.getElementById("citationSection");
+      citationSec.style.display = "none";
+
+      document.getElementById("leanCode").textContent = `-- Passerelles exportées par le Chapitre ${chap.id} :\n` +
+        chap.gateway_nodes.map(g => `def ${g}`).join("\n");
+
+      const depContainer = document.getElementById("dependenciesContainer");
+      depContainer.innerHTML = "";
+      chap.gateway_nodes.forEach(gId => {
+        const pill = document.createElement("span");
+        pill.className = "dep-pill";
+        pill.style.background = "rgba(239, 68, 68, 0.2)";
+        pill.style.borderColor = "#ef4444";
+        pill.textContent = gId.split(".").pop();
+        pill.title = `Passerelle: ${gId}`;
+        pill.onclick = () => {
+          // Switch to detailed view and focus node
+          isMacroView = false;
+          document.getElementById("macroViewBtn").classList.remove("active");
+          renderDetailedGraph();
+          setTimeout(() => {
+            if (network) {
+              network.selectNodes([gId]);
+              const targetNode = rawData.nodes.find(n => n.id === gId);
+              if (targetNode) showInspector(targetNode);
+            }
+          }, 150);
+        };
+        depContainer.appendChild(pill);
+      });
+    }
+
+    function showInspector(node) {
+      document.getElementById("nodeTitle").textContent = node.name;
+      const tag = document.getElementById("nodeClass");
+      tag.className = `classification-tag tag-${node.classification}`;
+      tag.textContent = node.classification.replace("_", " ");
+
+      // LaTeX
+      const latexEl = document.getElementById("latexContainer");
+      const latex = node.annotation?.latex_statement || node.statement_lean;
+      latexEl.innerHTML = `$$${latex}$$`;
+      if (window.renderMathInElement) {
+        renderMathInElement(latexEl, { delimiters: [{left: '$$', right: '$$', display: true}] });
+      }
+
+      // Sketch
+      const sketchEl = document.getElementById("sketchContainer");
+      sketchEl.textContent = node.annotation?.proof_sketch || "Lemme de plomberie sans annotation conceptuelle.";
+
+      // Citation
+      const citationSec = document.getElementById("citationSection");
+      const citationEl = document.getElementById("citationContainer");
+      if (node.annotation?.scholar_citation) {
+        citationSec.style.display = "block";
+        const url = node.annotation.scholar_url || "#";
+        citationEl.innerHTML = `<strong>${node.annotation.scholar_citation}</strong> : <a href="${url}" target="_blank" style="color: #34d399; text-decoration: underline;">Voir sur arXiv</a>`;
+      } else {
+        citationSec.style.display = "none";
+      }
+
+      // Code Lean
+      document.getElementById("leanCode").textContent = node.statement_lean;
+
+      // Deps
+      const depContainer = document.getElementById("dependenciesContainer");
+      depContainer.innerHTML = "";
+      if (node.dependencies && node.dependencies.length > 0) {
+        node.dependencies.forEach(d => {
+          const pill = document.createElement("span");
+          pill.className = "dep-pill";
+          pill.textContent = d.split(".").pop();
+          pill.title = d;
+          pill.onclick = () => {
+            network.selectNodes([d]);
+            const targetNode = rawData.nodes.find(n => n.id === d);
+            if (targetNode) showInspector(targetNode);
+          };
+          depContainer.appendChild(pill);
+        });
+      } else {
+        depContainer.textContent = "Aucune dépendance (Feuille / Axiome).";
+      }
+    }
+
+    // Controls
+    document.getElementById("macroViewBtn").onclick = function() {
+      isMacroView = !isMacroView;
+      this.classList.toggle("active", isMacroView);
+      this.textContent = isMacroView ? "📚 Vue Macro (5 Chapitres)" : "🔍 Vue Détaillée (Graphe)";
+      renderGraph();
+    };
+
+    document.getElementById("chapterSelect").onchange = function(e) {
+      selectedChapter = e.target.value;
+      if (selectedChapter) {
+        isMacroView = false;
+        document.getElementById("macroViewBtn").classList.remove("active");
+        document.getElementById("macroViewBtn").textContent = "🔍 Vue Détaillée (Graphe)";
+      }
+      renderGraph();
+    };
+
+    document.getElementById("filterPivotsBtn").onclick = function() {
+      onlyPivots = !onlyPivots;
+      this.classList.toggle("active", onlyPivots);
+      renderGraph();
+    };
+
+    document.getElementById("searchInput").oninput = function() {
+      renderGraph();
+    };
+
+    document.getElementById("fileInput").onchange = function(e) {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (evt) => {
+          try {
+            const parsed = JSON.parse(evt.target.result);
+            initNetwork(parsed);
+          } catch(err) {
+            alert("Erreur de parsing JSON : " + err);
+          }
+        };
+        reader.readAsText(file);
+      }
+    };
+
+    // Auto-load sample or default on start
+    window.addEventListener("DOMContentLoaded", () => {
+      fetch("../examples/annotated_atlas.json")
+        .then(res => res.json())
+        .then(data => initNetwork(data))
+        .catch(() => {
+          fetch("../examples/compressed_dag.json")
+            .then(res => res.json())
+            .then(data => initNetwork(data))
+            .catch(() => console.log("Prêt pour chargement manuel"));
+        });
+    });
+  </script>
+</body>
+</html>

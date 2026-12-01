@@ -1,0 +1,56 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ProofDAG",
+  "description": "Schema representing a Lean 4 proof dependency DAG extracted for decomposition and compression",
+  "type": "object",
+  "required": ["version", "target_theorem", "nodes"],
+  "properties": {
+    "version": { "type": "string" },
+    "target_theorem": { "type": "string" },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "source_repo": { "type": "string" },
+        "total_declarations": { "type": "integer" },
+        "extracted_at": { "type": "string" }
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "statement_lean", "dependencies", "is_mathlib"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "kind": { "type": "string", "enum": ["theorem", "lemma", "definition", "axiom"] },
+          "statement_lean": { "type": "string" },
+          "statement_sexpr": { "type": "string" },
+          "proof_term_raw": { "type": "string" },
+          "tactics_count": { "type": "integer" },
+          "file": { "type": "string" },
+          "line": { "type": "integer" },
+          "dependencies": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "is_mathlib": { "type": "boolean" },
+          "classification": {
+            "type": "string",
+            "enum": ["EXTERNAL_MATHLIB", "ROUTINE_PLUMBING", "PIVOT_LEMMA", "SYNTHESIZED_ABSTRACTION", "TARGET_THEOREM"]
+          },
+          "annotation": {
+            "type": "object",
+            "properties": {
+              "latex_statement": { "type": "string" },
+              "proof_sketch": { "type": "string" },
+              "scholar_citation": { "type": "string" },
+              "scholar_url": { "type": "string" },
+              "human_importance_score": { "type": "number" }
+            }
+          }
+        }
+      }
+    }
+  }
+}
